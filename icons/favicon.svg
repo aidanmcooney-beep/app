@@ -6,7 +6,7 @@
       <stop offset="100%" stop-color="#EF4444"/>
     </linearGradient>
   </defs>
-  <path d="M 11 46 A 25 25 0 1 1 53 46" fill="none" stroke="url(#dialGrad)" stroke-width="7" stroke-linecap="round"/>
-  <line x1="32" y1="36" x2="49" y2="21" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
-  <circle cx="32" cy="36" r="5" fill="#EF4444"/>
+  <path d="M 11 46 A 25 25 0 1 1 53 46" fill="none" stroke="url(#dialGrad)" stroke-width="6.5" stroke-linecap="butt"/>
+  <polygon points="29,33 52,19 35,39" fill="#EF4444"/>
+  <circle cx="32" cy="36" r="4.5" fill="#EF4444"/>
 </svg>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Life">
+
+  <title>My Life Productivity</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow" id="today-date"></p>
+      <h1 id="page-title">Work</h1>
+    </div>
+
+    <button id="review-button" class="score-button" type="button" aria-label="View today's productivity score">
+      <span id="score-value">--</span>
+      <small>Today</small>
+    </button>
+  </header>
+
+  <main>
+    <section class="tab-panel active" data-panel="home" aria-label="Home">
+      <div class="section-heading">
+        <h2>Morning Glory</h2>
+        <a class="secondary-text" href="./morning_glory.html" target="_blank" rel="noopener noreferrer" style="font-size: 13px; text-decoration: none;">Open full issue ↗</a>
+      </div>
+      <iframe
+        id="morning-glory-frame"
+        class="morning-glory-frame-seamless"
+        src="./morning_glory.html"
+        title="Morning Glory Newsletter"
+        frameborder="0"
+        scrolling="no"
+      ></iframe>
+    </section>
+
+    <section class="tab-panel" data-panel="tasks" aria-label="Tasks">
+      <div class="section-heading">
+        <h2>All To-Dos</h2>
+        <button id="add-unified-goal-button" class="add-goal-button" type="button">Add to-do</button>
+      </div>
+      <div class="filter-pills" id="task-filter-pills" role="tablist" aria-label="Filter tasks by category">
+        <button class="filter-pill active" data-filter="all" type="button">All</button>
+        <button class="filter-pill" data-filter="work" type="button">Work</button>
+        <button class="filter-pill" data-filter="personal" type="button">Personal</button>
+        <button class="filter-pill" data-filter="spiritual" type="button">Faith</button>
+        <button class="filter-pill" data-filter="social" type="button">Social</button>
+      </div>
+      <div class="goal-list" id="unified-goals"></div>
+    </section>
+
+    <section class="tab-panel" data-panel="work" aria-label="Work">
+      <article class="card">
+        <div class="clockin-heading">
+          <div>
+            <h3>Work arrival</h3>
+            <p class="secondary-text">Goal: 9:00 AM, Monday through Friday</p>
+          </div>
+
+          <button
+            id="clock-in-button"
+            class="clock-in-button"
+            type="button"
+          >
+            Clock in
+          </button>
+        </div>
+
+        <p
+          id="clock-in-today"
+          class="clock-in-today secondary-text"
+          aria-live="polite"
+        >
+          You have not clocked in today.
+        </p>
+
+        <div id="clock-in-summary" aria-live="polite"></div>
+
+        <div class="chart-container">
+          <canvas
+            id="clock-in-chart"
+            aria-label="Monday through Friday work clock-in graph"
+            role="img"
+          ></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="tab-panel" data-panel="personal" aria-label="Personal">
+      <article class="card">
+        <h3>Weight</h3>
+        <p class="secondary-text">
+          Daily measurements appear as small dots. The connected line is your Monday-through-Sunday weekly average.
+        </p>
+
+        <form id="weight-form">
+          <label for="weight-date">
+            Entry date
+            <input id="weight-date" name="weightDate" type="date" required>
+          </label>
+
+          <label for="weight-input">
+            Weight
+            <input id="weight-input" name="weight" type="number" min="1" max="1000" step="0.1" inputmode="decimal" required>
+          </label>
+
+          <div class="two-column">
+            <label for="weight-goal-input">
+              Goal weight
+              <input id="weight-goal-input" name="weightGoal" type="number" min="1" max="1000" step="0.1" inputmode="decimal">
+            </label>
+
+            <label for="weight-goal-date">
+              Goal date
+              <input id="weight-goal-date" name="weightGoalDate" type="date">
+            </label>
+          </div>
+
+          <button type="submit">Save weight</button>
+        </form>
+
+        <div id="weight-summary" aria-live="polite"></div>
+
+        <div class="chart-container chart-container-tall">
+          <canvas id="weight-chart" aria-label="Weekly average weight graph with daily weight dots" role="img"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Book progress</h3>
+        <p class="secondary-text">
+          The graph compares the pages you record with the page you should reach each day.
+        </p>
+
+        <form id="book-form">
+          <label for="book-title">
+            Book title
+            <input id="book-title" name="bookTitle" type="text" autocomplete="off" required>
+          </label>
+
+          <div class="two-column">
+            <label for="book-start-page">
+              Starting page
+              <input id="book-start-page" name="bookStartPage" type="number" min="0" step="1" inputmode="numeric" value="0" required>
+            </label>
+
+            <label for="current-page">
+              Current page
+              <input id="current-page" name="currentPage" type="number" min="0" step="1" inputmode="numeric" value="0" required>
+            </label>
+          </div>
+
+          <label for="total-pages">
+            Total pages
+            <input id="total-pages" name="totalPages" type="number" min="1" step="1" inputmode="numeric" required>
+          </label>
+
+          <div class="two-column">
+            <label for="book-start-date">
+              Start date
+              <input id="book-start-date" name="bookStartDate" type="date" required>
+            </label>
+
+            <label for="book-deadline">
+              Finish by
+              <input id="book-deadline" name="bookDeadline" type="date" required>
+            </label>
+          </div>
+
+          <button type="submit">Update book</button>
+        </form>
+
+        <div id="book-summary" aria-live="polite"></div>
+
+        <div class="chart-container">
+          <canvas id="book-chart" aria-label="Reading progress graph" role="img"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Screen Time</h3>
+        <p class="secondary-text">
+          Enter the totals shown in your iPhone Screen Time report. Productive minutes are excluded from the penalty.
+        </p>
+
+        <form id="screen-time-form">
+          <div class="two-column">
+            <label for="total-screen-minutes">
+              Total minutes
+              <input id="total-screen-minutes" name="totalScreenMinutes" type="number" min="0" max="1440" step="1" inputmode="numeric" required>
+            </label>
+
+            <label for="productive-screen-minutes">
+              Productive minutes
+              <input id="productive-screen-minutes" name="productiveScreenMinutes" type="number" min="0" max="1440" step="1" inputmode="numeric" value="0">
+            </label>
+          </div>
+
+          <label for="screen-target-minutes">
+            Daily nonproductive target
+            <input id="screen-target-minutes" name="screenTargetMinutes" type="number" min="1" max="1440" step="1" inputmode="numeric" value="120" required>
+          </label>
+
+          <button type="submit">Save Screen Time</button>
+        </form>
+
+        <div id="screen-time-summary" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <section class="tab-panel" data-panel="spiritual" aria-label="Faith">
+      <article class="card">
+        <h3>Bible in a Year</h3>
+
+        <p class="secondary-text">
+          Track your progress through The Bible in a Year with Fr. Mike Schmitz and see how many days ahead or behind you are on a one-episode-per-day schedule.
+        </p>
+
+        <form id="bible-form">
+          <div class="two-column">
+            <label for="bible-entry-date">
+              Update date
+              <input id="bible-entry-date" name="bibleEntryDate" type="date" required>
+            </label>
+
+            <label for="bible-current-day">
+              Current podcast day
+              <input id="bible-current-day" name="bibleCurrentDay" type="number" min="1" max="365" step="1" inputmode="numeric" required>
+            </label>
+          </div>
+
+          <label for="bible-deadline">
+            Finish by
+            <input id="bible-deadline" name="bibleDeadline" type="date" required>
+          </label>
+
+          <button type="submit">Update Bible progress</button>
+        </form>
+
+        <div id="bible-summary" aria-live="polite"></div>
+
+        <div class="bible-chart-toolbar" aria-label="Bible chart controls">
+          <div class="bible-range-control" role="group" aria-label="Chart range">
+            <button class="bible-range-button active" data-bible-range="30" type="button">30 days</button>
+            <button class="bible-range-button" data-bible-range="90" type="button">90 days</button>
+            <button class="bible-range-button" data-bible-range="full" type="button">Full plan</button>
+          </div>
+          <div class="bible-window-nav">
+            <button id="bible-prev-window" class="secondary-button" type="button" aria-label="Previous window">‹</button>
+            <button id="bible-today-window" class="secondary-button" type="button">Today</button>
+            <button id="bible-next-window" class="secondary-button" type="button" aria-label="Next window">›</button>
+          </div>
+        </div>
+
+        <p id="bible-window-label" class="bible-window-label secondary-text"></p>
+
+        <div class="chart-container bible-chart-container">
+          <canvas id="bible-chart" aria-label="Interactive Bible in a Year progress and reading schedule graph" role="img"></canvas>
+        </div>
+
+        <div id="bible-reading-details" class="bible-reading-card" aria-live="polite"></div>
+
+        <div class="bible-upcoming-section">
+          <div class="bible-upcoming-heading">
+            <h4>Next 7 scheduled readings</h4>
+            <small>Based on your Day 365 finish date</small>
+          </div>
+          <div id="bible-upcoming-readings"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tab-panel" data-panel="training" aria-label="Training">
+      <div class="dashboard-grid">
+        <div>
+          <article class="card">
+            <div class="section-heading">
+              <h3>Weekly Accountability</h3>
+              <span id="training-week-badge" class="secondary-text">0 workouts this week</span>
+            </div>
+            <div class="training-week-strip" id="training-week-strip" aria-label="This week's workout days"></div>
+            <p id="training-streak-text" class="secondary-text" style="margin-top: 12px; margin-bottom: 0;"></p>
+          </article>
+
+          <article class="card">
+            <h3>Log Workout</h3>
+            <form id="workout-form" class="workout-form">
+              <label>
+                Workout / Split
+                <input id="workout-title" type="text" placeholder="e.g., Push Day, Upper Body, Legs" required>
+              </label>
+              <div class="workout-form-row">
+                <label>
+                  Date
+                  <input id="workout-date" type="date" required>
+                </label>
+                <label>
+                  Duration (min)
+                  <input id="workout-duration" type="number" min="1" max="300" placeholder="45">
+                </label>
+              </div>
+              <label>
+                Exercises &amp; Notes
+                <textarea id="workout-notes" rows="3" placeholder="Bench 3x8 @ 185, Incline DB 3x10, Tricep pushdowns..."></textarea>
+              </label>
+              <button type="submit" class="primary-button">Log workout</button>
+            </form>
+          </article>
+        </div>
+
+        <div>
+          <div class="section-heading">
+            <h2>Workout History</h2>
+          </div>
+          <div id="workout-list" class="goal-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tab-bar" aria-label="Main navigation">
+    <button class="tab-button active" data-tab="home" type="button" aria-label="Home tab">
+      <svg class="tab-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+        <path d="M18 14h-8"></path>
+        <path d="M15 18h-5"></path>
+        <path d="M10 6h8v4h-8V6Z"></path>
+      </svg>
+      <small>Home</small>
+    </button>
+
+    <button class="tab-button" data-tab="tasks" type="button" aria-label="Tasks tab">
+      <svg class="tab-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+      <small>Tasks</small>
+    </button>
+
+    <button class="tab-button" data-tab="work" type="button" aria-label="Work tab">
+      <svg class="tab-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+      </svg>
+      <small>Work</small>
+    </button>
+
+    <button class="tab-button" data-tab="personal" type="button" aria-label="Personal tab">
+      <svg class="tab-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <small>Personal</small>
+    </button>
+
+    <button class="tab-button" data-tab="training" type="button" aria-label="Training tab">
+      <svg class="tab-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 6.5h11"></path>
+        <path d="M6.5 17.5h11"></path>
+        <path d="M4 9v6"></path>
+        <path d="M20 9v6"></path>
+        <path d="M12 6.5v11"></path>
+      </svg>
+      <small>Training</small>
+    </button>
+
+    <button class="tab-button" data-tab="spiritual" type="button" aria-label="Faith tab">
+      <svg class="tab-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="3" x2="12" y2="21"></line>
+        <line x1="6" y1="9" x2="18" y2="9"></line>
+      </svg>
+      <small>Faith</small>
+    </button>
+
+    <div class="sidebar-actions">
+      <button id="theme-toggle-button" class="sidebar-action-btn" type="button">
+        <span id="theme-toggle-label">Dark mode</span>
+      </button>
+      <button id="export-data-button" class="sidebar-action-btn" type="button">
+        <span>Export backup (JSON)</span>
+      </button>
+      <button id="import-data-button" class="sidebar-action-btn" type="button">
+        <span>Import backup</span>
+      </button>
+      <input id="import-data-input" type="file" accept="application/json" style="display: none;" hidden>
+    </div>
+  </nav>
+
+  <dialog id="goal-dialog">
+    <form id="goal-form">
+      <input id="goal-category" name="goalCategory" type="hidden">
+      <h2>Add to-do</h2>
+      <label>
+        Category
+        <select id="goal-category-select">
+          <option value="work">Work</option>
+          <option value="personal">Personal</option>
+          <option value="spiritual">Faith</option>
+          <option value="social">Social</option>
+        </select>
+      </label>
+
+      <label for="goal-title">
+        What needs to be done?
+        <input
+          id="goal-title"
+          name="goalTitle"
+          type="text"
+          autocomplete="off"
+          placeholder="Enter a task"
+          required
+        >
+      </label>
+
+      <label for="goal-deadline">
+        Due date
+        <input
+          id="goal-deadline"
+          name="goalDeadline"
+          type="date"
+          required
+        >
+      </label>
+
+      <div class="dialog-buttons">
+        <button id="cancel-goal" class="secondary-button" type="button">Cancel</button>
+        <button type="submit">Add to-do</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="review-dialog">
+    <article>
+      <h2>Today's productivity</h2>
+      <div class="large-score" id="review-score" aria-live="polite">0</div>
+      <div id="score-breakdown"></div>
+      <button id="close-review" type="button">Close</button>
+    </article>
+  </dialog>
+<!-- School assignment dialog -->
+<dialog id="assignment-dialog">
+  <form id="assignment-form">
+
+    <h2>New Assignment</h2>
+
+    <input
+      id="assignment-class-id"
+      type="hidden"
+    >
+
+    <label for="assignment-title">
+      Assignment
+
+      <input
+        id="assignment-title"
+        type="text"
+        placeholder="Homework 1"
+        autocomplete="off"
+        required
+      >
+    </label>
+
+    <label for="assignment-deadline">
+      Final due date
+
+      <input
+        id="assignment-deadline"
+        type="date"
+        required
+      >
+    </label>
+
+    <div class="subdeadline-builder-heading">
+      <div>
+        <strong>Subdeadlines</strong>
+
+        <p class="secondary-text">
+          Optional smaller deadlines within
+          this assignment.
+        </p>
+      </div>
+
+      <button
+        id="add-subdeadline-row"
+        type="button"
+        class="secondary-button"
+      >
+        + Add
+      </button>
+    </div>
+
+    <div id="subdeadline-builder"></div>
+
+    <div class="dialog-buttons">
+      <button
+        id="cancel-assignment"
+        class="secondary-button"
+        type="button"
+      >
+        Cancel
+      </button>
+
+      <button type="submit">
+        Create Assignment
+      </button>
+    </div>
+
+  </form>
+</dialog>
+  <script src="./app.js"></script>
+</body>
+</html>

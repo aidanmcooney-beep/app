@@ -1,0 +1,88 @@
+MY LIFE PRODUCTIVITY - DAILY SCHOOL EMAIL SETUP
+================================================
+
+This version keeps your existing browser data under the same key:
+personal-productivity-v1
+
+The email backend uses Google Apps Script. It sends a concise daily school
+briefing to amcooney@asu.edu at approximately 8:00 AM Arizona time.
+
+The email includes:
+- Overdue responsibilities
+- Due today
+- Due tomorrow
+- The next few days (through 7 days from today)
+
+IMPORTANT
+---------
+Google Apps Script clock triggers are approximate. The 8:00 AM trigger uses
+nearMinute(0), which Google documents as running within about +/- 15 minutes.
+
+SETUP
+-----
+1. Sign in to a Google account and go to:
+   https://script.google.com
+
+2. Click New project. Name it something like:
+   My Life Productivity Email
+
+3. Delete the starter code and paste the entire contents of Code.gs from this
+   app folder into the Apps Script editor. Save.
+
+4. Open Project Settings and set the project time zone to:
+   (GMT-07:00) Arizona / America/Phoenix
+
+5. In the function dropdown at the top, choose:
+   setupEmailSystem
+   Then click Run.
+
+6. Google will ask you to authorize the script to create a private spreadsheet,
+   create the daily trigger, and send email. Approve those permissions.
+
+7. Open the Execution log. Copy the value after:
+   SYNC TOKEN:
+
+8. Deploy the backend:
+   Deploy > New deployment > Select type > Web app
+
+   Execute as: Me
+   Who has access: Anyone
+
+   Click Deploy and copy the Web app URL. It ends in /exec.
+
+9. Return to your productivity app. Go to School > School briefing >
+   Connection settings.
+
+10. Paste:
+    - Apps Script web app URL
+    - Sync token
+
+11. Turn on "Enable daily school briefing" and press Save & sync.
+
+12. Press Send test email. Check amcooney@asu.edu.
+
+HOW IT WORKS
+------------
+Your existing app remains local-first. Your book history, Bible history,
+weights, clock-ins, Screen Time, and other personal data are NOT sent to the
+email backend.
+
+Only unfinished School responsibilities needed for reminders are synced:
+- class name
+- assignment/subdeadline title
+- assignment name when relevant
+- due date
+
+Whenever the app saves a change, it quietly refreshes the School reminder
+snapshot if email reminders are enabled. The Apps Script backend then computes
+what is overdue/due today/due tomorrow/upcoming at email time, so the app does
+not need to be open at 8 AM.
+
+DATA SAFETY
+-----------
+Do not change STORAGE_KEY in app.js. It remains personal-productivity-v1.
+Continue using the same localhost port/origin where your existing saved data
+currently appears.
+
+If you edit Code.gs later, use Deploy > Manage deployments > Edit and deploy a
+new version. Keep the same deployment URL when possible.

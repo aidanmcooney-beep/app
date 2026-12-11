@@ -1,0 +1,20 @@
+Bible chart detail update
+
+- STORAGE_KEY remains personal-productivity-v1. Existing localStorage data is preserved.
+- Default Bible chart view is a rolling 30-day window (7 days before today, 22 days after).
+- Added 90-day and full-plan views plus previous/next window navigation.
+- Podcast-day Y axis is fixed from 0 to 365.
+- Tap/hover the chart to see the scheduled readings for that date.
+- Added next 7 scheduled readings below the chart.
+- Bible Timeline periods remain as vertical background bands.
+- Service-worker cache bumped to v23 only.
+
+IMPORTANT: open the app at the same origin/port where your existing data is stored (for example, keep using localhost:8000 if that is where your saved data currently appears).
+
+
+School dashboard update (v24)
+- School home now prioritizes overdue, today, and next 7 days.
+- Subdeadlines appear as the actionable responsibility; parent assignment is shown as context.
+- Complete items directly from the School dashboard using the circle button.
+- Tap the responsibility text/class chip area to open its class.
+- Existing school assignments and all other saved data remain in localStorage under personal-productivity-v1.

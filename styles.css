@@ -1,0 +1,1898 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1c1c1e;
+  background: #f7f7f8;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: #f7f7f8;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #f7f7f8;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 18px 14px;
+  background: rgba(247, 247, 248, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid #dedee3;
+}
+
+.app-header h1 {
+  margin: 2px 0 0;
+  font-size: 28px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #6e6e73;
+  font-size: 13px;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px calc(105px + env(safe-area-inset-bottom));
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.card,
+.goal-card {
+  margin-bottom: 14px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.card h3,
+.goal-card h3 {
+  margin: 0 0 12px;
+}
+
+.goal-top-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.goal-value {
+  color: #6e6e73;
+  white-space: nowrap;
+}
+
+.progress-track {
+  height: 10px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: #e9e9ed;
+  border-radius: 999px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: #3478f6;
+  border-radius: inherit;
+  transition: width 250ms ease;
+}
+
+label {
+  display: block;
+  margin-bottom: 14px;
+  color: #4b4b50;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  color: #1c1c1e;
+  background: #f3f3f5;
+  border: 1px solid #d9d9de;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid rgba(52, 120, 246, 0.28);
+  border-color: #3478f6;
+}
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+button {
+  padding: 10px 14px;
+  color: #ffffff;
+  background: #3478f6;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 650;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.secondary-button {
+  color: #1c1c1e;
+  background: #e5e5ea;
+}
+
+.add-goal-button {
+  padding: 8px 11px;
+}
+
+.score-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+  padding: 7px 10px;
+}
+
+.score-button span {
+  font-size: 20px;
+}
+
+.score-button small {
+  opacity: 0.85;
+}
+
+.secondary-text {
+  color: #6e6e73;
+  line-height: 1.45;
+}
+
+.tab-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 5px max(8px, env(safe-area-inset-bottom));
+  background: rgba(250, 250, 252, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid #d7d7dc;
+}
+
+.tab-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 2px;
+  color: #707075;
+  background: transparent;
+  border-radius: 9px;
+}
+
+.tab-button span {
+  font-size: 20px;
+}
+
+.tab-button.active {
+  color: #3478f6;
+}
+
+@media (min-width: 768px) {
+  .app-header {
+    margin-left: 220px;
+    padding: 18px 32px 14px;
+  }
+
+  main {
+    margin-left: 220px;
+    max-width: 1080px;
+    padding: 28px 32px 48px;
+  }
+
+  .tab-bar {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 14px;
+    border-top: 0;
+    border-right: 1px solid #d7d7dc;
+  }
+
+  .tab-button {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    text-align: left;
+  }
+
+  .tab-button small {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .tab-button:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .tab-button.active {
+    background: rgba(52, 120, 246, 0.1);
+  }
+}
+
+dialog {
+  width: min(90vw, 460px);
+  max-height: 88vh;
+  padding: 20px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 20px;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.large-score {
+  margin: 20px 0;
+  font-size: 68px;
+  font-weight: 750;
+  text-align: center;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  margin-top: 20px;
+}
+
+.chart-container-tall {
+  height: 340px;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.status-item {
+  min-width: 0;
+  padding: 10px;
+  text-align: center;
+  background: #f3f3f5;
+  border-radius: 12px;
+}
+
+.status-item strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.status-item small {
+  color: #6e6e73;
+}
+
+.tracking-status {
+  padding: 11px 12px;
+  line-height: 1.45;
+  background: #f3f3f5;
+  border-radius: 12px;
+}
+
+@media (max-width: 420px) {
+  .two-column {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tab-button small {
+    font-size: 10px;
+  }
+
+  .chart-container,
+  .chart-container-tall {
+    height: 290px;
+  }
+}
+
+
+/* ---------------- To-do lists ---------------- */
+
+.empty-todo-list {
+  color: #6e6e73;
+  text-align: center;
+}
+
+.todo-card {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  border-left: 6px solid #3478f6;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.04);
+  transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+}
+
+.todo-card:active {
+  transform: scale(0.985);
+}
+
+.todo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  color: #1c1c1e;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.todo-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  color: #3478f6;
+  background: #ffffff;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.todo-copy {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-title {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.todo-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.todo-date {
+  color: #6e6e73;
+  font-size: 12px;
+}
+
+.todo-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.todo-delete {
+  align-self: stretch;
+  width: 46px;
+  padding: 0;
+  color: #8e8e93;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.todo-delete:hover {
+  color: #ff3b30;
+  background: rgba(255, 59, 48, 0.08);
+}
+
+.todo-overdue,
+.todo-today {
+  background: #fff1f0;
+  border-left-color: #ff3b30;
+}
+
+.todo-overdue .todo-check,
+.todo-today .todo-check {
+  color: #ff3b30;
+}
+
+.todo-overdue .todo-badge,
+.todo-today .todo-badge {
+  color: #a81912;
+  background: #ffd6d3;
+}
+
+.todo-soon {
+  background: #fff7e8;
+  border-left-color: #ff9500;
+}
+
+.todo-soon .todo-check {
+  color: #ff9500;
+}
+
+.todo-soon .todo-badge {
+  color: #8a4b00;
+  background: #ffe4b5;
+}
+
+.todo-week {
+  background: #fffbea;
+  border-left-color: #e5b800;
+}
+
+.todo-week .todo-check {
+  color: #d4a900;
+}
+
+.todo-week .todo-badge {
+  color: #725c00;
+  background: #fff0a8;
+}
+
+.todo-later {
+  background: #f2f7ff;
+  border-left-color: #3478f6;
+}
+
+.todo-later .todo-check {
+  color: #3478f6;
+}
+
+.todo-later .todo-badge {
+  color: #1d4f9e;
+  background: #dbe9ff;
+}
+
+.todo-completed {
+  opacity: 0.72;
+  background: #effbf2;
+  border-left-color: #34c759;
+}
+
+.todo-completed .todo-check {
+  color: #ffffff;
+  background: #34c759;
+  border-color: #34c759;
+}
+
+.todo-completed .todo-title {
+  color: #6e6e73;
+  text-decoration: line-through;
+}
+
+.todo-completed .todo-badge {
+  color: #176b2a;
+  background: #ccf2d4;
+}
+
+/* ---------------- Work clock-in tracker ---------------- */
+
+.clockin-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.clockin-heading h3 {
+  margin: 0;
+}
+
+.clockin-heading p {
+  margin: 4px 0 0;
+}
+
+.clock-in-button {
+  min-width: 105px;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.clock-in-today {
+  padding: 11px 12px;
+  background: #f3f3f5;
+  border-radius: 12px;
+}
+
+.clockin-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.clockin-stat {
+  padding: 11px 8px;
+  text-align: center;
+  background: #f3f3f5;
+  border-radius: 12px;
+}
+
+.clockin-stat strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 18px;
+}
+
+.clockin-stat small {
+  color: #6e6e73;
+  line-height: 1.25;
+}
+
+.clockin-week-note {
+  margin: 10px 0 0;
+  color: #6e6e73;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .clockin-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .todo-toggle {
+    padding: 12px;
+  }
+
+  .todo-details {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .clockin-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .clock-in-button {
+    width: 100%;
+  }
+}
+/* ========================================
+   SCHOOL / CLASSES
+   ======================================== */
+
+   .class-list {
+    display: grid;
+    gap: 12px;
+  }
+  
+  .class-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  
+    width: 100%;
+    padding: 16px;
+  
+    color: #1c1c1e;
+    background: white;
+  
+    border: 1px solid #e5e5ea;
+    border-radius: 18px;
+  
+    box-shadow:
+      0 4px 18px
+      rgba(0, 0, 0, 0.04);
+  
+    text-align: left;
+  }
+  
+  .class-card:active {
+    transform: scale(0.985);
+  }
+  
+  .class-icon {
+    display: grid;
+    place-items: center;
+  
+    flex: 0 0 44px;
+  
+    width: 44px;
+    height: 44px;
+  
+    background: #f3f3f5;
+    border-radius: 12px;
+  
+    font-size: 23px;
+  }
+  
+  .class-card-copy {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .class-card-copy strong {
+    display: block;
+  
+    margin-bottom: 4px;
+  
+    font-size: 16px;
+  }
+  
+  .class-card-copy small {
+    color: #6e6e73;
+  }
+  
+  .class-arrow {
+    color: #8e8e93;
+  
+    font-size: 30px;
+    font-weight: 300;
+  }
+  
+  
+  /* Individual class view */
+  
+  .school-class-view[hidden] {
+    display: none;
+  }
+  
+  .class-view-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  
+    margin-bottom: 16px;
+  }
+  
+  .school-back-button {
+    padding-left: 0;
+  
+    color: #3478f6;
+    background: transparent;
+  }
+  
+  
+  /* ========================================
+     ASSIGNMENTS
+     ======================================== */
+  
+  .school-assignment-list {
+    display: grid;
+    gap: 14px;
+  }
+  
+  .assignment-card {
+    overflow: hidden;
+  
+    background: white;
+  
+    border: 1px solid #e5e5ea;
+    border-left: 6px solid #3478f6;
+    border-radius: 18px;
+  
+    box-shadow:
+      0 4px 18px
+      rgba(0, 0, 0, 0.04);
+  }
+  
+  .assignment-main {
+    padding: 16px;
+  }
+  
+  .assignment-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  
+  .assignment-heading h3 {
+    margin: 0;
+  }
+  
+  .assignment-due {
+    margin: 5px 0 0;
+  
+    color: #6e6e73;
+  
+    font-size: 13px;
+  }
+  
+  .assignment-badge {
+    flex: 0 0 auto;
+  
+    padding: 5px 8px;
+  
+    border-radius: 999px;
+  
+    font-size: 11px;
+    font-weight: 750;
+  }
+  
+  
+  /* Assignment progress */
+  
+  .assignment-progress-text {
+    display: flex;
+    justify-content: space-between;
+  
+    margin-top: 14px;
+  
+    color: #6e6e73;
+  
+    font-size: 12px;
+  }
+  
+  .assignment-progress-track {
+    height: 8px;
+  
+    margin-top: 6px;
+  
+    overflow: hidden;
+  
+    background: #e9e9ed;
+    border-radius: 999px;
+  }
+  
+  .assignment-progress-fill {
+    height: 100%;
+  
+    background: #3478f6;
+  
+    border-radius: inherit;
+  }
+  
+  
+  /* ========================================
+     SUBDEADLINES
+     ======================================== */
+  
+  .subdeadline-list {
+    border-top: 1px solid #eeeeF2;
+  }
+  
+  .subdeadline-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  
+    padding: 12px 16px;
+  
+    border-bottom:
+      1px solid #eeeeF2;
+  }
+  
+  .subdeadline-row:last-child {
+    border-bottom: 0;
+  }
+  
+  .subdeadline-toggle {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  
+    flex: 1;
+  
+    padding: 0;
+  
+    color: #1c1c1e;
+    background: transparent;
+  
+    text-align: left;
+  }
+  
+  .subdeadline-check {
+    display: grid;
+    place-items: center;
+  
+    flex: 0 0 23px;
+  
+    width: 23px;
+    height: 23px;
+  
+    color: #3478f6;
+  
+    border:
+      2px solid currentColor;
+    border-radius: 50%;
+  
+    font-size: 14px;
+    font-weight: 800;
+  }
+  
+  .subdeadline-copy {
+    display: block;
+    flex: 1;
+  }
+  
+  .subdeadline-title {
+    display: block;
+  
+    font-size: 14px;
+  }
+  
+  .subdeadline-date {
+    display: block;
+  
+    margin-top: 3px;
+  
+    color: #6e6e73;
+  
+    font-size: 11px;
+  }
+  
+  .subdeadline-completed {
+    opacity: 0.65;
+  }
+  
+  .subdeadline-completed
+  .subdeadline-title {
+    text-decoration: line-through;
+  }
+  
+  .subdeadline-completed
+  .subdeadline-check {
+    color: white;
+    background: #34c759;
+    border-color: #34c759;
+  }
+  
+  
+  /* ========================================
+     DEADLINE COLORS
+     ======================================== */
+  
+  .deadline-overdue {
+    border-left-color: #ff3b30;
+  }
+  
+  .deadline-overdue
+  .assignment-badge {
+    color: #a81912;
+    background: #ffd6d3;
+  }
+  
+  .deadline-today {
+    border-left-color: #ff453a;
+  }
+  
+  .deadline-today
+  .assignment-badge {
+    color: #a92820;
+    background: #ffd9d5;
+  }
+  
+  .deadline-soon {
+    border-left-color: #ff9500;
+  }
+  
+  .deadline-soon
+  .assignment-badge {
+    color: #8a4b00;
+    background: #ffe4b5;
+  }
+  
+  .deadline-week {
+    border-left-color: #e5b800;
+  }
+  
+  .deadline-week
+  .assignment-badge {
+    color: #725c00;
+    background: #fff0a8;
+  }
+  
+  .deadline-later {
+    border-left-color: #3478f6;
+  }
+  
+  .deadline-later
+  .assignment-badge {
+    color: #1d4f9e;
+    background: #dbe9ff;
+  }
+  
+  .deadline-completed {
+    border-left-color: #34c759;
+  
+    opacity: 0.72;
+  }
+  
+  .deadline-completed
+  .assignment-badge {
+    color: #176b2a;
+    background: #ccf2d4;
+  }
+  
+  
+  /* ========================================
+     SUBDEADLINE CREATION
+     ======================================== */
+  
+  .subdeadline-builder-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  
+    margin: 20px 0 10px;
+  }
+  
+  .subdeadline-builder-heading p {
+    margin: 4px 0 0;
+  }
+  
+  .subdeadline-builder-row {
+    display: grid;
+  
+    grid-template-columns:
+      minmax(0, 1fr)
+      145px
+      38px;
+  
+    gap: 8px;
+  
+    align-items: end;
+  
+    margin-bottom: 10px;
+  }
+  
+  .subdeadline-builder-row label {
+    margin: 0;
+  }
+  
+  .remove-subdeadline-row {
+    width: 38px;
+    height: 42px;
+  
+    padding: 0;
+  
+    color: #ff3b30;
+    background: #fff1f0;
+  
+    font-size: 20px;
+  }
+  
+  @media (max-width: 520px) {
+    .subdeadline-builder-row {
+      grid-template-columns:
+        1fr 38px;
+    }
+  
+    .subdeadline-builder-row
+    .subdeadline-date-field {
+      grid-column:
+        1 / 2;
+    }
+  }
+/* Assignment editing actions */
+.assignment-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:14px; }
+.assignment-edit-button { padding:7px 12px; color:#3478f6; background:#edf4ff; border:0; border-radius:9px; font-size:13px; font-weight:700; }
+.assignment-delete-button { display:grid; place-items:center; width:34px; height:34px; padding:0; color:#ff3b30; background:#fff1f0; border:0; border-radius:9px; font-size:20px; }
+.assignment-simple-toggle { margin-top:14px; width:100%; }
+
+
+/* ---------------- Detailed Bible chart ---------------- */
+.bible-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.bible-range-control {
+  display: inline-flex;
+  padding: 3px;
+  background: #ededf2;
+  border-radius: 12px;
+}
+
+.bible-range-button {
+  padding: 7px 10px;
+  color: #5b5b60;
+  background: transparent;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.bible-range-button.active {
+  color: #1c1c1e;
+  background: #ffffff;
+  box-shadow: 0 1px 5px rgba(0,0,0,.10);
+}
+
+.bible-window-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.bible-window-nav button {
+  min-width: 38px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.bible-window-nav button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.bible-window-label {
+  margin: 10px 0 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bible-chart-container {
+  height: 390px;
+  margin-top: 8px;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.bible-reading-card {
+  margin-top: 14px;
+  padding: 14px;
+  background: #f7f7f9;
+  border: 1px solid #e5e5ea;
+  border-radius: 16px;
+}
+
+.bible-reading-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bible-reading-card-header small,
+.bible-reading-item small,
+.bible-upcoming-heading small,
+.bible-upcoming-date small,
+.bible-upcoming-copy small {
+  color: #6e6e73;
+}
+
+.bible-reading-card-header h4 {
+  margin: 2px 0 0;
+  font-size: 22px;
+}
+
+.bible-period-pill {
+  padding: 5px 9px;
+  color: #1c1c1e;
+  background: color-mix(in srgb, var(--period-color) 45%, white);
+  border-left: 5px solid var(--period-color);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.bible-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bible-reading-item {
+  min-width: 0;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 11px;
+}
+
+.bible-reading-item small,
+.bible-reading-item strong {
+  display: block;
+}
+
+.bible-reading-item strong {
+  margin-top: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.bible-reading-note {
+  margin: 10px 0 0;
+  color: #6e6e73;
+  font-size: 12px;
+}
+
+.bible-upcoming-section {
+  margin-top: 18px;
+}
+
+.bible-upcoming-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.bible-upcoming-heading h4 {
+  margin: 0;
+}
+
+.bible-upcoming-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  color: #1c1c1e;
+  background: transparent;
+  border-top: 1px solid #e5e5ea;
+  border-radius: 0;
+  text-align: left;
+}
+
+.bible-upcoming-date strong,
+.bible-upcoming-date small,
+.bible-upcoming-copy strong,
+.bible-upcoming-copy small {
+  display: block;
+}
+
+.bible-upcoming-copy small {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .bible-chart-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .bible-range-control,
+  .bible-window-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .bible-reading-grid {
+    grid-template-columns: 1fr;
+  }
+  .bible-chart-container {
+    height: 410px;
+  }
+  .bible-upcoming-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+
+/* ---------------- School academic dashboard ---------------- */
+.school-dashboard {
+  margin-bottom: 28px;
+}
+
+.school-dashboard-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.school-dashboard-heading h2,
+.school-classes-heading h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.school-dashboard-eyebrow {
+  margin: 0 0 3px;
+  color: #3478f6;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.school-dashboard-date {
+  flex: 0 0 auto;
+  color: #6e6e73;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.school-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.school-dashboard-stat {
+  padding: 13px 8px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+}
+
+.school-dashboard-stat strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.school-dashboard-stat span {
+  color: #6e6e73;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.school-dashboard-stat.has-overdue {
+  background: #fff2f1;
+  border-color: #ffd1ce;
+}
+
+.school-dashboard-stat.has-overdue strong { color: #d92d20; }
+
+.school-dashboard-stat.has-today {
+  background: #fff7eb;
+  border-color: #ffe1ad;
+}
+
+.school-dashboard-stat.has-today strong { color: #b85c00; }
+
+.school-priority-list {
+  display: grid;
+  gap: 16px;
+}
+
+.school-priority-group {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.school-priority-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: #f7f7f9;
+  border-bottom: 1px solid #ececf0;
+}
+
+.school-priority-group-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.school-priority-group-heading span {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  color: #6e6e73;
+  background: #e9e9ed;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.school-priority-overdue .school-priority-group-heading {
+  color: #b42318;
+  background: #fff1f0;
+}
+
+.school-priority-today .school-priority-group-heading {
+  color: #9a4d00;
+  background: #fff7e8;
+}
+
+.school-priority-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 13px;
+  border-bottom: 1px solid #efeff2;
+  border-left: 4px solid #3478f6;
+}
+
+.school-priority-item:last-child { border-bottom: 0; }
+.school-priority-item.deadline-overdue,
+.school-priority-item.deadline-today { border-left-color: #ff3b30; }
+.school-priority-item.deadline-soon { border-left-color: #ff9500; }
+.school-priority-item.deadline-week { border-left-color: #d4a900; }
+
+.school-priority-check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #3478f6;
+  background: #ffffff;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.school-priority-check span {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.school-priority-check:hover span { opacity: 0.28; }
+.school-priority-item.deadline-overdue .school-priority-check,
+.school-priority-item.deadline-today .school-priority-check { color: #ff3b30; }
+.school-priority-item.deadline-soon .school-priority-check { color: #ff9500; }
+.school-priority-item.deadline-week .school-priority-check { color: #d4a900; }
+
+.school-priority-main {
+  min-width: 0;
+  padding: 0;
+  color: #1c1c1e;
+  background: transparent;
+  border-radius: 0;
+  text-align: left;
+}
+
+.school-priority-title {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.school-priority-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.school-class-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  color: #365a8c;
+  background: #edf4ff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.school-parent-assignment {
+  color: #8e8e93;
+  font-size: 11px;
+}
+
+.school-priority-due {
+  min-width: 72px;
+  text-align: right;
+}
+
+.school-priority-due strong,
+.school-priority-due small { display: block; }
+
+.school-priority-due strong {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.school-priority-due small {
+  margin-top: 3px;
+  color: #8e8e93;
+  font-size: 10px;
+}
+
+.school-priority-item.deadline-overdue .school-priority-due strong,
+.school-priority-item.deadline-today .school-priority-due strong { color: #c72e24; }
+.school-priority-item.deadline-soon .school-priority-due strong { color: #a85200; }
+
+.school-all-clear {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  background: #effaf2;
+  border: 1px solid #d1efd8;
+  border-radius: 18px;
+}
+
+.school-all-clear-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  color: #ffffff;
+  background: #34c759;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.school-all-clear strong { display: block; }
+.school-all-clear p {
+  margin: 4px 0 0;
+  color: #5d6d61;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.school-classes-heading {
+  margin: 4px 0 13px;
+}
+
+.school-classes-heading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .school-dashboard-heading { align-items: flex-start; }
+  .school-dashboard-date { padding-top: 3px; }
+  .school-priority-item {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .school-priority-due {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    text-align: left;
+  }
+  .school-priority-due small { margin-top: 0; }
+}
+
+
+/* ---------------- School email briefing ---------------- */
+.school-email-card {
+  margin: 16px 0 22px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.school-email-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.school-email-heading h2 { margin: 2px 0 4px; font-size: 20px; }
+.school-email-heading p:not(.school-dashboard-eyebrow) { margin: 0; color: #6e6e73; line-height: 1.4; font-size: 13px; }
+
+.school-email-time {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  color: #1d4f9e;
+  background: #edf4ff;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.school-email-recipient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 11px 12px;
+  background: #f7f7f8;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.school-email-recipient span { color: #6e6e73; }
+.school-email-recipient strong { overflow-wrap: anywhere; text-align: right; }
+
+.school-email-setup { margin-top: 12px; }
+.school-email-setup summary { color: #3478f6; cursor: pointer; font-size: 13px; font-weight: 700; }
+.school-email-setup form { margin-top: 14px; }
+
+.school-email-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  background: #f7f7f8;
+  border-radius: 12px;
+}
+.school-email-toggle input { width: 20px; height: 20px; margin: 0; }
+.school-email-toggle span { color: #1c1c1e; }
+
+.school-email-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.school-email-status { margin: 12px 0 0; color: #6e6e73; font-size: 12px; line-height: 1.4; }
+.school-email-status.is-success { color: #176b2a; }
+.school-email-status.is-error { color: #b42318; }
+
+@media (max-width: 480px) {
+  .school-email-heading { flex-direction: column; }
+  .school-email-actions { flex-direction: column; }
+  .school-email-actions button { width: 100%; }
+}
+
+/* ---------------- Web Dashboard Grid & Sidebar Actions ---------------- */
+.sidebar-actions {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .sidebar-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e5ea;
+  }
+
+  .sidebar-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #55555a;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-align: left;
+  }
+
+  .sidebar-action-btn:hover {
+    background: rgba(0, 0, 0, 0.04);
+    color: #1c1c1e;
+  }
+}
+
+@media (min-width: 960px) {
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+}
+
+/* ---------------- Dark Mode ---------------- */
+html.dark,
+html.dark body {
+  color: #f2f2f7;
+  background: #111113;
+  color-scheme: dark;
+}
+
+html.dark .app-header {
+  background: rgba(24, 24, 27, 0.92);
+  border-bottom-color: #2c2c2e;
+}
+
+html.dark .tab-bar {
+  background: rgba(24, 24, 27, 0.94);
+  border-color: #2c2c2e;
+}
+
+html.dark .tab-button {
+  color: #98989d;
+}
+
+html.dark .tab-button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .tab-button.active {
+  color: #5ea0ff;
+  background: rgba(94, 160, 255, 0.14);
+}
+
+html.dark .sidebar-actions {
+  border-top-color: #2c2c2e;
+}
+
+html.dark .sidebar-action-btn {
+  color: #98989d;
+}
+
+html.dark .sidebar-action-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f2f7;
+}
+
+html.dark .card,
+html.dark .goal-card,
+html.dark dialog {
+  color: #f2f2f7;
+  background: #1c1c1e;
+  border-color: #2c2c2e;
+}
+
+html.dark .eyebrow,
+html.dark .secondary-text {
+  color: #98989d;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #f2f2f7;
+  background: #2c2c2e;
+  border-color: #3a3a3c;
+}
+
+/* ---------------- Unified Tasks & Training Styles ---------------- */
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-pill {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #55555a;
+  background: #ffffff;
+  border: 1px solid #d7d7dc;
+  border-radius: 999px;
+}
+
+.filter-pill.active {
+  color: #ffffff;
+  background: #3478f6;
+  border-color: #3478f6;
+}
+
+.category-badge {
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #3478f6;
+  background: rgba(52, 120, 246, 0.1);
+  border-radius: 999px;
+}
+
+.training-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.week-day-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  font-size: 12px;
+  color: #6e6e73;
+  background: #f2f2f7;
+  border-radius: 10px;
+}
+
+.week-day-pill.done {
+  color: #1f7a3e;
+  background: rgba(52, 199, 89, 0.18);
+}
+
+.workout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workout-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.workout-form input,
+.workout-form textarea {
+  padding: 9px 11px;
+  border: 1px solid #d7d7dc;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.workout-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.primary-button {
+  padding: 10px 16px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #3478f6;
+  border: 0;
+  border-radius: 10px;
+}
+
+html.dark .filter-pill {
+  color: #98989d;
+  background: #1c1c1e;
+  border-color: #3a3a3c;
+}
+
+html.dark .filter-pill.active {
+  color: #ffffff;
+  background: #3478f6;
+  border-color: #3478f6;
+}
+
+html.dark .week-day-pill {
+  color: #98989d;
+  background: #2c2c2e;
+}
+
+html.dark .week-day-pill.done {
+  color: #4cd964;
+  background: rgba(52, 199, 89, 0.2);
+}
+
+/* ---------------- Morning Glory Embed ---------------- */
+.morning-glory-frame {
+  width: 100%;
+  height: 640px;
+  border: 1px solid #e5e5ea;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+html.dark .morning-glory-frame {
+  border-color: #2c2c2e;
+}
+
+.morning-glory-frame-full {
+  height: calc(100vh - 180px);
+  min-height: 600px;
+}
+
+.morning-glory-frame-seamless {
+  width: 100%;
+  min-height: 700px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  display: block;
+}

@@ -1,0 +1,11 @@
+TAB NAVIGATION FIX
+
+This build fixes a startup JavaScript error in the email-reminder version.
+The schoolEmailSyncTimer variable is now initialized before startup migrations call saveData().
+
+Saved data is preserved:
+- STORAGE_KEY remains personal-productivity-v1
+- Do not clear Chrome site data/localStorage
+- Continue using the same localhost port where your data is stored (for example localhost:8001)
+
+Service-worker cache bumped to v26.

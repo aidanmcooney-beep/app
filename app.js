@@ -3112,3 +3112,61 @@ render();
   frame.addEventListener("load", resizeFrame);
   window.addEventListener("resize", resizeFrame);
 })();
+
+/* ---------------- Cloud Sync (Google Apps Script) ---------------- */
+(function initCloudSync() {
+  const SYNC_URL_KEY = "dialed-sync-url";
+  const SYNC_TOKEN_KEY = "dialed-sync-token";
+  const syncBtn = document.querySelector("#cloud-sync-button");
+
+  async function callSync(action, extra = {}) {
+    const url = localStorage.getItem(SYNC_URL_KEY);
+    const token = localStorage.getItem(SYNC_TOKEN_KEY);
+    if (!url || !token) return null;
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token, action, ...extra })
+    });
+    return res.json();
+  }
+
+  syncBtn?.addEventListener("click", async () => {
+    let url = localStorage.getItem(SYNC_URL_KEY) || "";
+    let token = localStorage.getItem(SYNC_TOKEN_KEY) || "";
+
+    if (!url || !token) {
+      url = prompt("Paste your Google Apps Script Web App URL:", url) || "";
+      if (!url.trim()) return;
+      token = prompt("Paste your SYNC_TOKEN:", token) || "";
+      if (!token.trim()) return;
+      localStorage.setItem(SYNC_URL_KEY, url.trim());
+      localStorage.setItem(SYNC_TOKEN_KEY, token.trim());
+    }
+
+    const choice = prompt('Type "push" to save this device to Cloud, or "pull" to load from Cloud:', "push");
+    if (!choice) return;
+
+    try {
+      if (choice.toLowerCase().trim() === "pull") {
+        const result = await callSync("loadState");
+        if (result?.ok && result.state) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(result.state));
+          window.location.reload();
+        } else {
+          alert("No cloud state found yet (or invalid token).");
+        }
+      } else {
+        const result = await callSync("saveState", { state: data });
+        if (result?.ok) {
+          alert("Synced to cloud!");
+        } else {
+          alert(`Sync failed: ${result?.error || "Unknown error"}`);
+        }
+      }
+    } catch (err) {
+      alert("Cloud sync error. Check your Web App URL and token.");
+    }
+  });
+})();

@@ -78,6 +78,18 @@ function doPost(e) {
       sendSchoolBriefing_(true);
     }
 
+    if (payload.action === 'saveState') {
+      const stateJson = JSON.stringify(payload.state || {});
+      PropertiesService.getScriptProperties().setProperty('DIALED_STATE', stateJson);
+      return jsonResponse_({ ok: true, action: 'saveState', savedAt: new Date().toISOString() });
+    }
+
+    if (payload.action === 'loadState') {
+      const raw = PropertiesService.getScriptProperties().getProperty('DIALED_STATE');
+      const state = raw ? JSON.parse(raw) : null;
+      return jsonResponse_({ ok: true, action: 'loadState', state: state });
+    }
+
     return jsonResponse_({ ok: true, action: payload.action || 'sync' });
   } catch (error) {
     console.error(error);

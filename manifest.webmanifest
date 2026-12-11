@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "My Life Productivity",
-  "short_name": "My Life",
+  "name": "Dialed",
+  "short_name": "Dialed",
   "description": "A personal goal, reading, weight, and productivity tracker.",
   "start_url": "./index.html",
   "scope": "./",

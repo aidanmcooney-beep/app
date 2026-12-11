@@ -3170,3 +3170,7 @@ render();
     }
   });
 })();
+
+document.querySelector("#mobile-sync-button")?.addEventListener("click", () => {
+  document.querySelector("#cloud-sync-button")?.click();
+});

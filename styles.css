@@ -1945,3 +1945,19 @@ html.dark .morning-glory-frame {
     box-sizing: border-box !important;
   }
 }
+
+.mobile-sync-button {
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3478f6;
+  background: rgba(52, 120, 246, 0.12);
+  border: 0;
+  border-radius: 12px;
+}
+
+@media (min-width: 768px) {
+  .mobile-sync-button {
+    display: none;
+  }
+}

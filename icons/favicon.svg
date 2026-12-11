@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="dialGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-      <stop offset="0%" stop-color="#3478F6"/>
-      <stop offset="55%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#EF4444"/>
-    </linearGradient>
-  </defs>
-  <path d="M 11 46 A 25 25 0 1 1 53 46" fill="none" stroke="url(#dialGrad)" stroke-width="6.5" stroke-linecap="butt"/>
-  <polygon points="29,33 52,19 35,39" fill="#EF4444"/>
-  <circle cx="32" cy="36" r="4.5" fill="#EF4444"/>
+  <!-- Main electric blue gauge arc -->
+  <path d="M 12 46 A 24 24 0 1 1 50 18" fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+  <!-- Vibrant redline zone on the right -->
+  <path d="M 53 23 A 24 24 0 0 1 52 46" fill="none" stroke="#FF3B30" stroke-width="6" stroke-linecap="round"/>
+  <!-- Sharp needle pointing right into the redline -->
+  <polygon points="26,38 56,31 28,32" fill="#FF3B30"/>
+  <!-- Center pivot hub -->
+  <circle cx="32" cy="35" r="5" fill="#18181B"/>
+  <circle cx="32" cy="35" r="2" fill="#FFFFFF"/>
 </svg>

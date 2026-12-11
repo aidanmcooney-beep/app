@@ -3100,6 +3100,12 @@ render();
       if (!doc || !doc.body) return;
       doc.documentElement.style.background = "transparent";
       doc.body.style.background = "transparent";
+      doc.body.style.zoom = "1";
+      const contentWidth = doc.documentElement?.scrollWidth || doc.body.scrollWidth;
+      const frameWidth = frame.clientWidth;
+      if (frameWidth > 0 && contentWidth > frameWidth) {
+        doc.body.style.zoom = String(frameWidth / contentWidth);
+      }
       const height = Math.max(doc.body.scrollHeight, doc.documentElement?.scrollHeight || 0);
       if (height > 200) {
         frame.style.height = `${height + 24}px`;

@@ -2328,6 +2328,220 @@ render();
   const streakValueEl = document.querySelector("#training-streak-value");
   const totalValueEl = document.querySelector("#training-total-value");
   const weeklyGoalInput = document.querySelector("#training-goal-input");
+  const planListEl = document.querySelector("#training-plan-list");
+
+  const WEEKLY_WORKOUT_PLAN = [
+    {
+      date: "2026-12-28",
+      dayLabel: "Mon, Dec 28",
+      title: "Upper Body Push + StairMaster",
+      duration: 70,
+      focus: "Push · Cardio",
+      notes: [
+        "Lift (45 min) — Planet Fitness:",
+        "• Smith Machine Incline Bench Press: 4×8–10",
+        "• Seated Dumbbell Shoulder Press: 3×10",
+        "• Machine Chest Press: 3×10–12",
+        "• Cable Lateral Raises: 3×12–15",
+        "• Pec Deck Fly: 3×12",
+        "• Cable Rope Tricep Pushdowns: 3×12–15",
+        "",
+        "Cardio (20 min): StairMaster — steady moderate (Level 5–7)",
+        "Cooldown (5 min): Chest & shoulder stretch"
+      ].join("\n")
+    },
+    {
+      date: "2026-12-29",
+      dayLabel: "Tue, Dec 29",
+      title: "StairMaster Intervals + Yoga",
+      duration: 65,
+      focus: "Cardio · Yoga",
+      notes: [
+        "Cardio (35 min): StairMaster intervals",
+        "• 5 min warmup (Level 4)",
+        "• 25 min alternating 2 min hard (Level 7–8) / 2 min easy (Level 4–5)",
+        "• 5 min cooldown (Level 3–4)",
+        "",
+        "Yoga (30 min): Full-body vinyasa + thoracic & hip mobility (down dog, pigeon, lizard lunge, seated twists)"
+      ].join("\n")
+    },
+    {
+      date: "2026-12-30",
+      dayLabel: "Wed, Dec 30",
+      title: "Upper Body Pull + StairMaster",
+      duration: 70,
+      focus: "Pull · Cardio",
+      notes: [
+        "Lift (45 min) — Planet Fitness:",
+        "• Wide-Grip Lat Pulldown: 4×8–10",
+        "• Seated Cable Row (neutral grip): 3×10–12",
+        "• Single-Arm Dumbbell Row: 3×10/side",
+        "• Cable Face Pulls: 3×15",
+        "• Reverse Pec Deck (rear delts): 3×12–15",
+        "• Dumbbell Alternating Bicep Curls: 3×10–12",
+        "",
+        "Cardio (20 min): StairMaster — steady moderate (Level 5–7)",
+        "Cooldown (5 min): Dead hang + lat & bicep stretch"
+      ].join("\n")
+    },
+    {
+      date: "2026-12-31",
+      dayLabel: "Thu, Dec 31",
+      title: "StairMaster + Core + Yoga",
+      duration: 65,
+      focus: "Cardio · Yoga",
+      notes: [
+        "Cardio (30 min): StairMaster — steady climb (Level 5–6)",
+        "",
+        "Core (10 min):",
+        "• Plank: 3×45s",
+        "• Captain's Chair Knee Raises: 3×12",
+        "• Cable Pallof Press: 2×12/side",
+        "",
+        "Yoga (25 min): Hip flexor, hamstring & lower-back mobility (prep for Leg Day)"
+      ].join("\n")
+    },
+    {
+      date: "2027-01-01",
+      dayLabel: "Fri, Jan 1",
+      title: "Legs + StairMaster",
+      duration: 75,
+      focus: "Legs · Cardio",
+      notes: [
+        "Lift (50 min) — Planet Fitness:",
+        "• Smith Machine Squat (or Goblet Squat): 4×8–10",
+        "• Leg Press: 3×10–12",
+        "• Dumbbell Romanian Deadlift (RDL): 3×10",
+        "• Leg Curl Machine: 3×12",
+        "• Leg Extension Machine: 3×12–15",
+        "• Calf Raises (Leg Press or Smith): 4×15",
+        "",
+        "Cardio (20 min): StairMaster — easy flush (Level 4–5)",
+        "Cooldown (5 min): Quad, hamstring & glute stretch"
+      ].join("\n")
+    },
+    {
+      date: "2027-01-02",
+      dayLabel: "Sat, Jan 2",
+      title: "Upper Push/Pull Supersets + StairMaster",
+      duration: 70,
+      focus: "Upper · Cardio",
+      notes: [
+        "Lift (40 min — alternating supersets):",
+        "• Incline DB Press + Seated Cable Row: 3×10–12",
+        "• Cable Chest Fly + Close-Grip Lat Pulldown: 3×12",
+        "• DB Lateral Raise + Face Pull: 3×15",
+        "• Cable Curl + Overhead Cable Tricep Ext.: 3×12",
+        "",
+        "Cardio (25 min): StairMaster — Zone 2 steady climb (Level 5–6)",
+        "Cooldown (5 min): Shoulder & spine mobility"
+      ].join("\n")
+    },
+    {
+      date: "2027-01-03",
+      dayLabel: "Sun, Jan 3",
+      title: "Easy StairMaster + Restorative Yoga",
+      duration: 60,
+      focus: "Cardio · Yoga",
+      notes: [
+        "Cardio (25 min): StairMaster — easy recovery pace (Level 4–5)",
+        "",
+        "Yoga (35 min): Deep restorative flow (hips, hamstrings, shoulders, child's pose, reclined twist, savasana)"
+      ].join("\n")
+    }
+  ];
+
+  function renderPlan(workoutDates) {
+    if (!planListEl) return;
+    const todayStr = todayKey();
+    planListEl.innerHTML = "";
+
+    WEEKLY_WORKOUT_PLAN.forEach((session) => {
+      const done = workoutDates.has(session.date);
+      const isToday = session.date === todayStr;
+
+      const card = document.createElement("article");
+      card.className = `plan-card${done ? " is-done" : ""}${isToday ? " is-today" : ""}`;
+
+      const head = document.createElement("div");
+      head.className = "plan-card-head";
+
+      const info = document.createElement("div");
+      const meta = document.createElement("div");
+      meta.className = "plan-card-meta";
+      meta.innerHTML = `<span class="category-badge">${escapeHtml(session.focus)}</span><span class="todo-date">${escapeHtml(session.dayLabel)} · ${session.duration} min</span>`;
+      if (isToday && !done) {
+        meta.innerHTML += `<span class="plan-today-tag">Today</span>`;
+      }
+      if (done) {
+        meta.innerHTML += `<span class="plan-done-tag">Completed ✓</span>`;
+      }
+
+      const title = document.createElement("strong");
+      title.className = "plan-card-title";
+      title.textContent = session.title;
+
+      info.appendChild(meta);
+      info.appendChild(title);
+      head.appendChild(info);
+      card.appendChild(head);
+
+      const details = document.createElement("details");
+      details.className = "plan-details";
+      if (isToday) details.open = true;
+
+      const summary = document.createElement("summary");
+      summary.textContent = "View exercises & notes";
+      details.appendChild(summary);
+
+      const pre = document.createElement("pre");
+      pre.className = "plan-notes";
+      pre.textContent = session.notes;
+      details.appendChild(pre);
+      card.appendChild(details);
+
+      const actions = document.createElement("div");
+      actions.className = "plan-actions";
+
+      const loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "secondary-button";
+      loadBtn.textContent = "Load into form";
+      loadBtn.addEventListener("click", () => {
+        if (workoutTitleInput) workoutTitleInput.value = session.title;
+        if (workoutDateInput) workoutDateInput.value = session.date;
+        if (workoutDurationInput) workoutDurationInput.value = String(session.duration);
+        if (workoutNotesInput) workoutNotesInput.value = session.notes;
+        workoutForm?.scrollIntoView({ behavior: "smooth", block: "center" });
+        workoutTitleInput?.focus();
+      });
+
+      const logBtn = document.createElement("button");
+      logBtn.type = "button";
+      logBtn.className = done ? "secondary-button" : "primary-button";
+      logBtn.textContent = done ? "Logged ✓" : "Mark done";
+      logBtn.disabled = done;
+      logBtn.addEventListener("click", () => {
+        if (workoutDates.has(session.date)) return;
+        data.workouts.push({
+          id: `w-${makeId()}`,
+          title: session.title,
+          date: session.date,
+          duration: session.duration,
+          notes: session.notes
+        });
+        saveData();
+        renderTraining();
+        renderScore();
+      });
+
+      actions.appendChild(loadBtn);
+      actions.appendChild(logBtn);
+      card.appendChild(actions);
+
+      planListEl.appendChild(card);
+    });
+  }
 
   if (workoutDateInput && !workoutDateInput.value) {
     workoutDateInput.value = todayKey();
@@ -2350,10 +2564,12 @@ render();
       weeklyGoalInput.value = String(stats.weeklyGoal);
     }
 
+    const workoutDates = new Set(workouts.map((w) => w.date));
+    renderPlan(workoutDates);
+
     if (weekStripEl) {
       const monday = getMondayDateFromDate(new Date());
       const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-      const workoutDates = new Set(workouts.map((w) => w.date));
       const todayStr = todayKey();
 
       weekStripEl.innerHTML = "";

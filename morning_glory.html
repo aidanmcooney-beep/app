@@ -1394,6 +1394,52 @@ body.sunday-edition .feature-edition-heading {
 }
 
 
+
+/* ==========================================================
+   MOBILE / NARROW VIEWPORTS
+   ========================================================== */
+
+@media screen and (max-width: 680px) {
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    .page {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 0 16px !important;
+        padding: 14px 12px !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+    }
+
+    .masthead,
+    .weather,
+    .weather-detail,
+    .school-five-grid,
+    .hero-grid,
+    .home-grid,
+    .town-item,
+    .feature-gallery-grid,
+    .sports-secondary-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .masthead {
+        text-align: center;
+    }
+
+    img,
+    svg {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+}
+
 /* ==========================================================
    PRINT
    ========================================================== */

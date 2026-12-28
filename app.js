@@ -110,7 +110,9 @@ function createDefaultData() {
       ]
     },
     dailyLogs: {},
-    settings: { screenTargetMinutes: 120 }
+    workouts: [],
+    updatedAt: null,
+    settings: { screenTargetMinutes: 120, weeklyWorkoutGoal: 4 }
   };
 }
 
@@ -157,6 +159,8 @@ function loadData() {
       book,
       bible,
       dailyLogs: parsed.dailyLogs || {},
+      workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
+      updatedAt: parsed.updatedAt || null,
       settings: { ...defaults.settings, ...(parsed.settings || {}) }
     };
   } catch (error) {
@@ -167,13 +171,10 @@ function loadData() {
 
 let data = loadData();
 
-// Declared before startup migrations call saveData().
-// This prevents a temporal-dead-zone ReferenceError during app initialization.
-let schoolEmailSyncTimer = null;
-
 function saveData() {
+  data.updatedAt = new Date().toISOString();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  queueSchoolEmailSync();
+  window.__dialedQueueAutoSync?.();
 }
 
 function migrateGoalsToTodos() {
@@ -628,6 +629,24 @@ function drawLineChart(canvas, {
 
 /* ---------------- Tabs ---------------- */
 
+const TAB_TITLES = {
+  home: "Home",
+  tasks: "Tasks",
+  work: "Work",
+  personal: "Personal",
+  training: "Training",
+  spiritual: "Faith"
+};
+
+const CATEGORY_LABELS = {
+  work: "Work",
+  personal: "Personal",
+  spiritual: "Faith",
+  social: "Social"
+};
+
+let activeTaskFilter = "all";
+
 const tabButtons = document.querySelectorAll(".tab-button");
 const tabPanels = document.querySelectorAll(".tab-panel");
 const pageTitle = document.querySelector("#page-title");
@@ -645,7 +664,17 @@ tabButtons.forEach((button) => {
     });
 
     if (pageTitle) {
-      pageTitle.textContent = selectedTab[0].toUpperCase() + selectedTab.slice(1);
+      pageTitle.textContent =
+        TAB_TITLES[selectedTab] ||
+        (selectedTab[0].toUpperCase() + selectedTab.slice(1));
+    }
+
+    if (selectedTab === "home") {
+      window.setTimeout(() => window.__dialedResizeMorningGlory?.(), 0);
+    }
+
+    if (selectedTab === "tasks") {
+      renderGoals();
     }
 
     if (selectedTab === "work") {
@@ -659,6 +688,10 @@ tabButtons.forEach((button) => {
       }, 0);
     }
 
+    if (selectedTab === "training") {
+      window.__dialedRenderTraining?.();
+    }
+
     if (selectedTab === "spiritual") {
       window.setTimeout(renderBibleChart, 0);
     }
@@ -669,24 +702,56 @@ tabButtons.forEach((button) => {
 
 const goalDialog = document.querySelector("#goal-dialog");
 const goalForm = document.querySelector("#goal-form");
+const goalCategoryHidden = document.querySelector("#goal-category");
+const goalCategorySelect = document.querySelector("#goal-category-select");
+const taskFilterPills = document.querySelectorAll("#task-filter-pills .filter-pill");
+
+taskFilterPills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    activeTaskFilter = pill.dataset.filter || "all";
+    taskFilterPills.forEach((item) => {
+      const isActive = item === pill;
+      item.classList.toggle("active", isActive);
+      item.setAttribute("aria-selected", String(isActive));
+    });
+    renderGoals();
+  });
+});
+
+goalCategorySelect?.addEventListener("change", () => {
+  if (goalCategoryHidden) goalCategoryHidden.value = goalCategorySelect.value;
+});
+
+function openGoalDialog(defaultCategory) {
+  if (!goalForm || !goalDialog) return;
+
+  goalForm.reset();
+
+  const resolvedCategory = categories.includes(defaultCategory)
+    ? defaultCategory
+    : "work";
+
+  if (goalCategorySelect) goalCategorySelect.value = resolvedCategory;
+  if (goalCategoryHidden) goalCategoryHidden.value = resolvedCategory;
+
+  const deadlineInput = document.querySelector("#goal-deadline");
+  if (deadlineInput) deadlineInput.value = todayKey();
+
+  if (!goalDialog.open) {
+    goalDialog.showModal();
+  }
+
+  window.setTimeout(() => {
+    document.querySelector("#goal-title")?.focus();
+  }, 0);
+}
 
 document.querySelectorAll(".add-goal-button").forEach((button) => {
   button.addEventListener("click", () => {
-    if (!goalForm || !goalDialog) return;
-
-    goalForm.reset();
-
-    const categoryInput = document.querySelector("#goal-category");
-    const deadlineInput = document.querySelector("#goal-deadline");
-
-    if (categoryInput) categoryInput.value = button.dataset.category;
-    if (deadlineInput) deadlineInput.value = todayKey();
-
-    goalDialog.showModal();
-
-    window.setTimeout(() => {
-      document.querySelector("#goal-title")?.focus();
-    }, 0);
+    const requested =
+      button.dataset.category ||
+      (activeTaskFilter === "all" ? "work" : activeTaskFilter);
+    openGoalDialog(requested);
   });
 });
 
@@ -697,7 +762,10 @@ document.querySelector("#cancel-goal")?.addEventListener("click", () => {
 goalForm?.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const category = document.querySelector("#goal-category")?.value || "";
+  const category =
+    goalCategorySelect?.value ||
+    goalCategoryHidden?.value ||
+    "work";
   const title = document.querySelector("#goal-title")?.value.trim() || "";
   const deadline = document.querySelector("#goal-deadline")?.value || "";
 
@@ -771,75 +839,87 @@ function getGoalDueState(goal) {
   return { className: "todo-later", label: `${daysRemaining} days left` };
 }
 
-function renderGoals() {
-  categories.forEach((category) => {
-    const container = document.querySelector(`#${category}-goals`);
-    if (!container) return;
+function buildGoalCardHtml(goal) {
+  const state = getGoalDueState(goal);
+  const categoryLabel = CATEGORY_LABELS[goal.category] || goal.category;
 
-    const categoryGoals = data.goals
-      .filter((goal) => goal.category === category)
-      .sort((a, b) => {
-        if (a.completed !== b.completed) {
-          return Number(a.completed) - Number(b.completed);
-        }
+  return `
+    <article class="todo-card ${state.className}">
+      <button
+        class="todo-toggle"
+        data-toggle-goal="${escapeHtml(goal.id)}"
+        type="button"
+        aria-pressed="${goal.completed}"
+        aria-label="${goal.completed ? "Mark incomplete" : "Mark complete"}: ${escapeHtml(goal.title)}"
+      >
+        <span class="todo-check" aria-hidden="true">
+          ${goal.completed ? "✓" : ""}
+        </span>
 
-        const dateComparison = String(a.deadline).localeCompare(String(b.deadline));
-        return dateComparison !== 0
-          ? dateComparison
-          : String(a.title).localeCompare(String(b.title));
-      });
+        <span class="todo-copy">
+          <strong class="todo-title">${escapeHtml(goal.title)}</strong>
 
-    if (categoryGoals.length === 0) {
-      container.innerHTML = `
-        <article class="card empty-todo-list">
-          No to-dos yet.
-        </article>
-      `;
-      return;
+          <span class="todo-details">
+            <span class="category-badge">${escapeHtml(categoryLabel)}</span>
+
+            <span class="todo-date">
+              Due ${escapeHtml(formatLongDate(goal.deadline))}
+            </span>
+
+            <span class="todo-badge">${escapeHtml(state.label)}</span>
+          </span>
+        </span>
+      </button>
+
+      <button
+        class="todo-delete"
+        data-delete-goal="${escapeHtml(goal.id)}"
+        type="button"
+        aria-label="Delete ${escapeHtml(goal.title)}"
+        title="Delete"
+      >
+        ×
+      </button>
+    </article>
+  `;
+}
+
+function sortGoals(list) {
+  return [...list].sort((a, b) => {
+    if (Boolean(a.completed) !== Boolean(b.completed)) {
+      return Number(Boolean(a.completed)) - Number(Boolean(b.completed));
     }
 
-    container.innerHTML = categoryGoals.map((goal) => {
-      const state = getGoalDueState(goal);
+    const dateComparison = String(a.deadline || "").localeCompare(String(b.deadline || ""));
+    return dateComparison !== 0
+      ? dateComparison
+      : String(a.title || "").localeCompare(String(b.title || ""));
+  });
+}
 
-      return `
-        <article class="todo-card ${state.className}">
-          <button
-            class="todo-toggle"
-            data-toggle-goal="${goal.id}"
-            type="button"
-            aria-pressed="${goal.completed}"
-            aria-label="${goal.completed ? "Mark incomplete" : "Mark complete"}: ${escapeHtml(goal.title)}"
-          >
-            <span class="todo-check" aria-hidden="true">
-              ${goal.completed ? "✓" : ""}
-            </span>
+function renderGoals() {
+  const allGoals = Array.isArray(data.goals) ? data.goals : [];
 
-            <span class="todo-copy">
-              <strong class="todo-title">${escapeHtml(goal.title)}</strong>
+  const unifiedContainer = document.querySelector("#unified-goals");
+  if (unifiedContainer) {
+    const filtered = activeTaskFilter === "all"
+      ? allGoals
+      : allGoals.filter((goal) => goal.category === activeTaskFilter);
+    const sorted = sortGoals(filtered);
 
-              <span class="todo-details">
-                <span class="todo-date">
-                  Due ${escapeHtml(formatLongDate(goal.deadline))}
-                </span>
-
-                <span class="todo-badge">${escapeHtml(state.label)}</span>
-              </span>
-            </span>
-          </button>
-
-          <button
-            class="todo-delete"
-            data-delete-goal="${goal.id}"
-            type="button"
-            aria-label="Delete ${escapeHtml(goal.title)}"
-            title="Delete"
-          >
-            ×
-          </button>
+    if (sorted.length === 0) {
+      const label = activeTaskFilter === "all"
+        ? "No to-dos yet. Click \"Add to-do\" to create one."
+        : `No ${CATEGORY_LABELS[activeTaskFilter] || activeTaskFilter} to-dos yet.`;
+      unifiedContainer.innerHTML = `
+        <article class="card empty-todo-list">
+          ${escapeHtml(label)}
         </article>
       `;
-    }).join("");
-  });
+    } else {
+      unifiedContainer.innerHTML = sorted.map(buildGoalCardHtml).join("");
+    }
+  }
 
   document.querySelectorAll("[data-toggle-goal]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -853,648 +933,6 @@ function renderGoals() {
     });
   });
 }
-
-/* ---------------- School assignments ---------------- */
-
-const SCHOOL_CLASSES = {
-  "data-visualization": { name: "Data Visualization", icon: "📊" },
-  "polymers-composites": { name: "Polymers & Composites", icon: "🧪" },
-  "computational-fluid-dynamics": { name: "Computational Fluid Dynamics", icon: "💨" }
-};
-
-let activeSchoolClassId = null;
-let editingSchoolAssignmentId = null;
-
-const schoolHome = document.querySelector("#school-home");
-const schoolClassView = document.querySelector("#school-class-view");
-const schoolClassTitle = document.querySelector("#school-class-title");
-const schoolAssignmentList = document.querySelector("#school-assignment-list");
-const assignmentDialog = document.querySelector("#assignment-dialog");
-const assignmentForm = document.querySelector("#assignment-form");
-const subdeadlineBuilder = document.querySelector("#subdeadline-builder");
-
-function normalizeSchoolAssignments() {
-  if (!Array.isArray(data.schoolAssignments)) data.schoolAssignments = [];
-  data.schoolAssignments = data.schoolAssignments.map((assignment) => ({
-    id: assignment.id || makeId(),
-    classId: SCHOOL_CLASSES[assignment.classId] ? assignment.classId : "data-visualization",
-    title: String(assignment.title || "Untitled assignment"),
-    deadline: assignment.deadline || todayKey(),
-    completed: Boolean(assignment.completed),
-    completedAt: assignment.completedAt || null,
-    subdeadlines: Array.isArray(assignment.subdeadlines)
-      ? assignment.subdeadlines.map((sub) => ({
-          id: sub.id || makeId(),
-          title: String(sub.title || "Untitled subdeadline"),
-          deadline: sub.deadline || assignment.deadline || todayKey(),
-          completed: Boolean(sub.completed),
-          completedAt: sub.completedAt || null
-        }))
-      : []
-  }));
-  saveData();
-}
-normalizeSchoolAssignments();
-
-function getDeadlineState(deadline, completed = false) {
-  if (completed) return { className: "deadline-completed", label: "Completed" };
-  const daysRemaining = daysBetween(todayKey(), deadline);
-  if (daysRemaining < 0) {
-    const overdue = Math.abs(daysRemaining);
-    return { className: "deadline-overdue", label: `${overdue} ${overdue === 1 ? "day" : "days"} overdue` };
-  }
-  if (daysRemaining === 0) return { className: "deadline-today", label: "Due today" };
-  if (daysRemaining <= 3) return { className: "deadline-soon", label: daysRemaining === 1 ? "Due tomorrow" : `${daysRemaining} days left` };
-  if (daysRemaining <= 7) return { className: "deadline-week", label: `${daysRemaining} days left` };
-  return { className: "deadline-later", label: `${daysRemaining} days left` };
-}
-
-function assignmentIsComplete(assignment) {
-  if (!assignment.subdeadlines?.length) return Boolean(assignment.completed);
-  return assignment.subdeadlines.every((sub) => sub.completed);
-}
-
-function getAssignmentProgress(assignment) {
-  if (!assignment.subdeadlines?.length) return assignment.completed ? 100 : 0;
-  return (assignment.subdeadlines.filter((sub) => sub.completed).length / assignment.subdeadlines.length) * 100;
-}
-
-function openSchoolClass(classId) {
-  if (!SCHOOL_CLASSES[classId] || !schoolHome || !schoolClassView) return;
-  activeSchoolClassId = classId;
-  schoolHome.hidden = true;
-  schoolClassView.hidden = false;
-  if (schoolClassTitle) schoolClassTitle.textContent = SCHOOL_CLASSES[classId].name;
-  renderSchoolAssignments();
-}
-
-document.querySelectorAll("[data-open-class]").forEach((button) => {
-  button.addEventListener("click", () => openSchoolClass(button.dataset.openClass));
-});
-
-document.querySelector("#school-back-button")?.addEventListener("click", () => {
-  activeSchoolClassId = null;
-  if (schoolClassView) schoolClassView.hidden = true;
-  if (schoolHome) schoolHome.hidden = false;
-  renderSchoolHome();
-});
-
-function setAssignmentDialogMode(editing) {
-  assignmentDialog?.querySelector("h2") && (assignmentDialog.querySelector("h2").textContent = editing ? "Edit Assignment" : "New Assignment");
-  const submit = assignmentForm?.querySelector('button[type="submit"]');
-  if (submit) submit.textContent = editing ? "Save Changes" : "Create Assignment";
-}
-
-document.querySelector("#add-assignment-button")?.addEventListener("click", () => {
-  if (!activeSchoolClassId || !assignmentForm || !assignmentDialog) return;
-  editingSchoolAssignmentId = null;
-  assignmentForm.reset();
-  document.querySelector("#assignment-class-id").value = activeSchoolClassId;
-  document.querySelector("#assignment-deadline").value = todayKey();
-  if (subdeadlineBuilder) subdeadlineBuilder.innerHTML = "";
-  setAssignmentDialogMode(false);
-  assignmentDialog.showModal();
-  setTimeout(() => document.querySelector("#assignment-title")?.focus(), 0);
-});
-
-document.querySelector("#cancel-assignment")?.addEventListener("click", () => {
-  editingSchoolAssignmentId = null;
-  assignmentDialog?.close();
-});
-
-document.querySelector("#add-subdeadline-row")?.addEventListener("click", () => addSubdeadlineBuilderRow());
-
-function addSubdeadlineBuilderRow(existingSubdeadline = null) {
-  if (!subdeadlineBuilder) return;
-  const row = document.createElement("div");
-  row.className = "subdeadline-builder-row";
-  if (existingSubdeadline?.id) row.dataset.subdeadlineId = existingSubdeadline.id;
-  row.dataset.completed = existingSubdeadline?.completed ? "true" : "false";
-  row.dataset.completedAt = existingSubdeadline?.completedAt || "";
-  row.innerHTML = `
-    <label>Task
-      <input class="subdeadline-title-input" type="text" placeholder="Questions 1–3" value="${existingSubdeadline ? escapeHtml(existingSubdeadline.title) : ""}">
-    </label>
-    <label class="subdeadline-date-field">Due
-      <input class="subdeadline-date-input" type="date" value="${existingSubdeadline?.deadline || ""}">
-    </label>
-    <button class="remove-subdeadline-row" type="button" aria-label="Remove subdeadline">×</button>
-  `;
-  row.querySelector(".remove-subdeadline-row")?.addEventListener("click", () => row.remove());
-  subdeadlineBuilder.appendChild(row);
-}
-
-function editSchoolAssignment(assignmentId) {
-  const assignment = data.schoolAssignments.find((item) => item.id === assignmentId);
-  if (!assignment || !assignmentForm || !assignmentDialog) return;
-  editingSchoolAssignmentId = assignment.id;
-  activeSchoolClassId = assignment.classId;
-  assignmentForm.reset();
-  document.querySelector("#assignment-class-id").value = assignment.classId;
-  document.querySelector("#assignment-title").value = assignment.title;
-  document.querySelector("#assignment-deadline").value = assignment.deadline;
-  if (subdeadlineBuilder) subdeadlineBuilder.innerHTML = "";
-  assignment.subdeadlines.forEach((sub) => addSubdeadlineBuilderRow(sub));
-  setAssignmentDialogMode(true);
-  assignmentDialog.showModal();
-}
-
-assignmentForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const classId = document.querySelector("#assignment-class-id")?.value || "";
-  const title = document.querySelector("#assignment-title")?.value.trim() || "";
-  const deadline = document.querySelector("#assignment-deadline")?.value || "";
-  if (!SCHOOL_CLASSES[classId] || !title || !deadline) return;
-
-  const subdeadlines = [];
-  let invalid = false;
-  document.querySelectorAll(".subdeadline-builder-row").forEach((row) => {
-    const subTitle = row.querySelector(".subdeadline-title-input")?.value.trim() || "";
-    const subDeadline = row.querySelector(".subdeadline-date-input")?.value || "";
-    if (!subTitle && !subDeadline) return;
-    if (!subTitle || !subDeadline) { invalid = true; return; }
-    if (subDeadline > deadline) { invalid = true; return; }
-    subdeadlines.push({
-      id: row.dataset.subdeadlineId || makeId(),
-      title: subTitle,
-      deadline: subDeadline,
-      completed: row.dataset.completed === "true",
-      completedAt: row.dataset.completedAt || null
-    });
-  });
-  if (invalid) {
-    alert("Each subdeadline needs a task name and due date, and cannot be after the final assignment due date.");
-    return;
-  }
-
-  if (editingSchoolAssignmentId) {
-    const assignment = data.schoolAssignments.find((item) => item.id === editingSchoolAssignmentId);
-    if (!assignment) return;
-    assignment.classId = classId;
-    assignment.title = title;
-    assignment.deadline = deadline;
-    assignment.subdeadlines = subdeadlines;
-    if (subdeadlines.length) {
-      assignment.completed = subdeadlines.every((sub) => sub.completed);
-      assignment.completedAt = assignment.completed ? (assignment.completedAt || new Date().toISOString()) : null;
-    }
-  } else {
-    data.schoolAssignments.push({ id: makeId(), classId, title, deadline, completed: false, completedAt: null, subdeadlines });
-  }
-
-  saveData();
-  editingSchoolAssignmentId = null;
-  assignmentDialog.close();
-  renderSchoolAssignments();
-  renderSchoolHome();
-  renderScore();
-});
-
-function toggleSubdeadline(assignmentId, subdeadlineId) {
-  const assignment = data.schoolAssignments.find((item) => item.id === assignmentId);
-  const sub = assignment?.subdeadlines.find((item) => item.id === subdeadlineId);
-  if (!assignment || !sub) return;
-  sub.completed = !sub.completed;
-  sub.completedAt = sub.completed ? new Date().toISOString() : null;
-  assignment.completed = assignment.subdeadlines.length > 0 && assignment.subdeadlines.every((item) => item.completed);
-  assignment.completedAt = assignment.completed ? (assignment.completedAt || new Date().toISOString()) : null;
-  saveData(); renderSchoolAssignments(); renderSchoolHome(); renderScore();
-}
-
-function toggleSchoolAssignment(assignmentId) {
-  const assignment = data.schoolAssignments.find((item) => item.id === assignmentId);
-  if (!assignment || assignment.subdeadlines.length) return;
-  assignment.completed = !assignment.completed;
-  assignment.completedAt = assignment.completed ? new Date().toISOString() : null;
-  saveData(); renderSchoolAssignments(); renderSchoolHome(); renderScore();
-}
-
-function deleteSchoolAssignment(assignmentId) {
-  const assignment = data.schoolAssignments.find((item) => item.id === assignmentId);
-  if (!assignment || !confirm(`Delete "${assignment.title}"?`)) return;
-  data.schoolAssignments = data.schoolAssignments.filter((item) => item.id !== assignmentId);
-  saveData(); renderSchoolAssignments(); renderSchoolHome(); renderScore();
-}
-
-function renderSchoolAssignments() {
-  if (!activeSchoolClassId || !schoolAssignmentList) return;
-  const assignments = data.schoolAssignments
-    .filter((assignment) => assignment.classId === activeSchoolClassId)
-    .sort((a, b) => Number(assignmentIsComplete(a)) - Number(assignmentIsComplete(b)) || a.deadline.localeCompare(b.deadline));
-
-  if (!assignments.length) {
-    schoolAssignmentList.innerHTML = '<article class="card secondary-text">No assignments yet.</article>';
-    return;
-  }
-
-  schoolAssignmentList.innerHTML = assignments.map((assignment) => {
-    const complete = assignmentIsComplete(assignment);
-    const state = getDeadlineState(assignment.deadline, complete);
-    const progress = getAssignmentProgress(assignment);
-    const completedCount = assignment.subdeadlines.filter((sub) => sub.completed).length;
-    const subs = [...assignment.subdeadlines].sort((a,b) => a.deadline.localeCompare(b.deadline));
-    const subHtml = subs.length ? `<div class="subdeadline-list">${subs.map((sub) => {
-      const subState = getDeadlineState(sub.deadline, sub.completed);
-      return `<div class="subdeadline-row ${sub.completed ? "subdeadline-completed" : ""}">
-        <button class="subdeadline-toggle" type="button" data-assignment-id="${assignment.id}" data-subdeadline-id="${sub.id}">
-          <span class="subdeadline-check">${sub.completed ? "✓" : ""}</span>
-          <span class="subdeadline-copy"><strong class="subdeadline-title">${escapeHtml(sub.title)}</strong><span class="subdeadline-date">Due ${escapeHtml(formatLongDate(sub.deadline))} • ${escapeHtml(subState.label)}</span></span>
-        </button>
-      </div>`;
-    }).join("")}</div>` : "";
-
-    return `<article class="assignment-card ${state.className}">
-      <div class="assignment-main">
-        <div class="assignment-heading"><div><h3>${escapeHtml(assignment.title)}</h3><p class="assignment-due">Final due: ${escapeHtml(formatLongDate(assignment.deadline))}</p></div><span class="assignment-badge">${escapeHtml(state.label)}</span></div>
-        ${subs.length ? `<div class="assignment-progress-text"><span>${completedCount} of ${subs.length} complete</span><span>${Math.round(progress)}%</span></div><div class="assignment-progress-track"><div class="assignment-progress-fill" style="width:${progress}%"></div></div>` : `<button type="button" class="assignment-simple-toggle" data-toggle-assignment="${assignment.id}">${assignment.completed ? "✓ Completed" : "○ Mark complete"}</button>`}
-        <div class="assignment-actions"><button type="button" class="assignment-edit-button" data-edit-assignment="${assignment.id}">Edit</button><button type="button" class="assignment-delete-button" data-delete-assignment="${assignment.id}" aria-label="Delete assignment">×</button></div>
-      </div>${subHtml}</article>`;
-  }).join("");
-
-  document.querySelectorAll("[data-subdeadline-id]").forEach((button) => button.addEventListener("click", () => toggleSubdeadline(button.dataset.assignmentId, button.dataset.subdeadlineId)));
-  document.querySelectorAll("[data-toggle-assignment]").forEach((button) => button.addEventListener("click", () => toggleSchoolAssignment(button.dataset.toggleAssignment)));
-  document.querySelectorAll("[data-edit-assignment]").forEach((button) => button.addEventListener("click", () => editSchoolAssignment(button.dataset.editAssignment)));
-  document.querySelectorAll("[data-delete-assignment]").forEach((button) => button.addEventListener("click", () => deleteSchoolAssignment(button.dataset.deleteAssignment)));
-}
-
-function getNextSchoolResponsibility(classId) {
-  const responsibilities = getSchoolActionItems()
-    .filter((item) => item.classId === classId)
-    .sort((a, b) => a.deadline.localeCompare(b.deadline));
-  return responsibilities[0] || null;
-}
-
-function getSchoolActionItems() {
-  const responsibilities = [];
-
-  data.schoolAssignments
-    .filter((assignment) => !assignmentIsComplete(assignment))
-    .forEach((assignment) => {
-      const unfinishedSubs = (assignment.subdeadlines || []).filter((sub) => !sub.completed);
-
-      if (unfinishedSubs.length) {
-        unfinishedSubs.forEach((sub) => {
-          responsibilities.push({
-            type: "subdeadline",
-            id: sub.id,
-            assignmentId: assignment.id,
-            classId: assignment.classId,
-            title: sub.title,
-            assignmentTitle: assignment.title,
-            deadline: sub.deadline,
-            finalDeadline: assignment.deadline
-          });
-        });
-      } else if (!assignment.subdeadlines?.length) {
-        responsibilities.push({
-          type: "assignment",
-          id: assignment.id,
-          assignmentId: assignment.id,
-          classId: assignment.classId,
-          title: assignment.title,
-          assignmentTitle: assignment.title,
-          deadline: assignment.deadline,
-          finalDeadline: assignment.deadline
-        });
-      }
-    });
-
-  return responsibilities.sort((a, b) =>
-    a.deadline.localeCompare(b.deadline) ||
-    SCHOOL_CLASSES[a.classId].name.localeCompare(SCHOOL_CLASSES[b.classId].name) ||
-    a.title.localeCompare(b.title)
-  );
-}
-
-function schoolRelativeDateLabel(dateKey) {
-  const difference = daysBetween(todayKey(), dateKey);
-  if (difference < 0) {
-    const amount = Math.abs(difference);
-    return `${amount} ${amount === 1 ? "day" : "days"} overdue`;
-  }
-  if (difference === 0) return "Today";
-  if (difference === 1) return "Tomorrow";
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric"
-  }).format(parseDateKey(dateKey));
-}
-
-function schoolDateGroupLabel(dateKey) {
-  const difference = daysBetween(todayKey(), dateKey);
-  if (difference === 0) return "Today";
-  if (difference === 1) return "Tomorrow";
-  if (difference < 0) return "Overdue";
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "long",
-    month: "short",
-    day: "numeric"
-  }).format(parseDateKey(dateKey));
-}
-
-function schoolDashboardItemHtml(item) {
-  const classInfo = SCHOOL_CLASSES[item.classId];
-  const state = getDeadlineState(item.deadline, false);
-  const isSubdeadline = item.type === "subdeadline";
-  const actionAttributes = isSubdeadline
-    ? `data-dashboard-subdeadline="${item.id}" data-dashboard-assignment="${item.assignmentId}"`
-    : `data-dashboard-assignment-toggle="${item.assignmentId}"`;
-
-  return `
-    <article class="school-priority-item ${state.className}">
-      <button class="school-priority-check" type="button" ${actionAttributes} aria-label="Complete ${escapeHtml(item.title)}">
-        <span aria-hidden="true"></span>
-      </button>
-
-      <button class="school-priority-main" type="button" data-dashboard-open-class="${item.classId}">
-        <span class="school-priority-title">${escapeHtml(item.title)}</span>
-        <span class="school-priority-context">
-          <span class="school-class-chip">${classInfo.icon} ${escapeHtml(classInfo.name)}</span>
-          ${isSubdeadline ? `<span class="school-parent-assignment">${escapeHtml(item.assignmentTitle)}</span>` : ""}
-        </span>
-      </button>
-
-      <div class="school-priority-due">
-        <strong>${escapeHtml(schoolRelativeDateLabel(item.deadline))}</strong>
-        <small>${escapeHtml(formatChartDate(item.deadline))}</small>
-      </div>
-    </article>
-  `;
-}
-
-function bindSchoolDashboardActions() {
-  document.querySelectorAll("[data-dashboard-subdeadline]").forEach((button) => {
-    button.addEventListener("click", () => {
-      toggleSubdeadline(button.dataset.dashboardAssignment, button.dataset.dashboardSubdeadline);
-    });
-  });
-
-  document.querySelectorAll("[data-dashboard-assignment-toggle]").forEach((button) => {
-    button.addEventListener("click", () => {
-      toggleSchoolAssignment(button.dataset.dashboardAssignmentToggle);
-    });
-  });
-
-  document.querySelectorAll("[data-dashboard-open-class]").forEach((button) => {
-    button.addEventListener("click", () => openSchoolClass(button.dataset.dashboardOpenClass));
-  });
-}
-
-function renderSchoolDashboard() {
-  const stats = document.querySelector("#school-dashboard-stats");
-  const list = document.querySelector("#school-priority-list");
-  const dateLabel = document.querySelector("#school-dashboard-date");
-  if (!stats || !list) return;
-
-  if (dateLabel) {
-    dateLabel.textContent = new Intl.DateTimeFormat(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric"
-    }).format(new Date());
-  }
-
-  const items = getSchoolActionItems();
-  const today = todayKey();
-  const sevenDaysOutDate = parseDateKey(today);
-  sevenDaysOutDate.setDate(sevenDaysOutDate.getDate() + 7);
-  const sevenDaysOut = dateKeyFromDate(sevenDaysOutDate);
-
-  const overdue = items.filter((item) => item.deadline < today);
-  const dueToday = items.filter((item) => item.deadline === today);
-  const upcoming = items.filter((item) => item.deadline > today && item.deadline <= sevenDaysOut);
-
-  stats.innerHTML = `
-    <div class="school-dashboard-stat ${overdue.length ? "has-overdue" : ""}">
-      <strong>${overdue.length}</strong><span>Overdue</span>
-    </div>
-    <div class="school-dashboard-stat ${dueToday.length ? "has-today" : ""}">
-      <strong>${dueToday.length}</strong><span>Due today</span>
-    </div>
-    <div class="school-dashboard-stat">
-      <strong>${upcoming.length}</strong><span>Next 7 days</span>
-    </div>
-  `;
-
-  const visible = [...overdue, ...dueToday, ...upcoming];
-
-  if (!visible.length) {
-    const next = items[0];
-    list.innerHTML = `
-      <div class="school-all-clear">
-        <span class="school-all-clear-icon">✓</span>
-        <div>
-          <strong>You're clear for the next 7 days.</strong>
-          <p>${next ? `Next up: ${escapeHtml(next.title)} on ${escapeHtml(formatLongDate(next.deadline))}.` : "No unfinished school responsibilities are currently listed."}</p>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  const sections = [];
-  if (overdue.length) sections.push({ label: "Overdue", items: overdue, tone: "overdue" });
-  if (dueToday.length) sections.push({ label: "Today", items: dueToday, tone: "today" });
-
-  const upcomingByDate = new Map();
-  upcoming.forEach((item) => {
-    if (!upcomingByDate.has(item.deadline)) upcomingByDate.set(item.deadline, []);
-    upcomingByDate.get(item.deadline).push(item);
-  });
-  [...upcomingByDate.entries()].forEach(([date, dateItems]) => {
-    sections.push({ label: schoolDateGroupLabel(date), items: dateItems, tone: "upcoming" });
-  });
-
-  list.innerHTML = sections.map((section) => `
-    <section class="school-priority-group school-priority-${section.tone}">
-      <div class="school-priority-group-heading">
-        <h3>${escapeHtml(section.label)}</h3>
-        <span>${section.items.length}</span>
-      </div>
-      <div class="school-priority-items">
-        ${section.items.map(schoolDashboardItemHtml).join("")}
-      </div>
-    </section>
-  `).join("");
-
-  bindSchoolDashboardActions();
-}
-
-function renderSchoolHome() {
-  renderSchoolDashboard();
-
-  Object.keys(SCHOOL_CLASSES).forEach((classId) => {
-    const summary = document.querySelector(`#class-summary-${classId}`);
-    if (!summary) return;
-    const active = data.schoolAssignments.filter((assignment) => assignment.classId === classId && !assignmentIsComplete(assignment));
-    const next = getNextSchoolResponsibility(classId);
-    if (!active.length) summary.textContent = "No active assignments";
-    else if (!next) summary.textContent = `${active.length} active`;
-    else summary.textContent = `${active.length} active • Next: ${next.title} • ${getDeadlineState(next.deadline).label}`;
-  });
-}
-
-
-/* ---------------- School email reminders ---------------- */
-
-function getSchoolEmailConfig() {
-  return {
-    enabled: Boolean(data.emailReminders?.enabled),
-    endpoint: String(data.emailReminders?.endpoint || "").trim(),
-    token: String(data.emailReminders?.token || "").trim(),
-    recipient: "amcooney@asu.edu"
-  };
-}
-
-function buildSchoolEmailPayload(action = "sync") {
-  const config = getSchoolEmailConfig();
-  const responsibilities = typeof getSchoolActionItems === "function"
-    ? getSchoolActionItems().map((item) => ({
-        type: item.type,
-        id: item.id,
-        assignmentId: item.assignmentId,
-        classId: item.classId,
-        className: SCHOOL_CLASSES[item.classId]?.name || item.classId,
-        title: item.title,
-        assignmentTitle: item.assignmentTitle,
-        deadline: item.deadline,
-        finalDeadline: item.finalDeadline
-      }))
-    : [];
-
-  return {
-    action,
-    token: config.token,
-    recipient: config.recipient,
-    timezone: "America/Phoenix",
-    responsibilities,
-    syncedAt: new Date().toISOString()
-  };
-}
-
-function queueSchoolEmailSync() {
-  const config = getSchoolEmailConfig();
-  if (!config.enabled || !config.endpoint || !config.token) return;
-
-  window.clearTimeout(schoolEmailSyncTimer);
-  schoolEmailSyncTimer = window.setTimeout(() => {
-    syncSchoolEmailReminders(false);
-  }, 700);
-}
-
-async function postSchoolEmailPayload(action = "sync") {
-  const config = getSchoolEmailConfig();
-  if (!config.endpoint || !config.token) {
-    throw new Error("Add the Apps Script web app URL and sync token first.");
-  }
-
-  // text/plain keeps this a simple cross-origin POST. Apps Script may return
-  // an opaque response, which is fine because the request itself is what matters.
-  await fetch(config.endpoint, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(buildSchoolEmailPayload(action))
-  });
-}
-
-async function syncSchoolEmailReminders(showStatus = true) {
-  const status = document.querySelector("#school-email-status");
-  try {
-    await postSchoolEmailPayload("sync");
-    data.emailReminders.lastSyncAt = new Date().toISOString();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    if (showStatus && status) {
-      status.textContent = "School deadlines synced for the next briefing.";
-      status.className = "school-email-status is-success";
-    }
-    renderSchoolEmailSettings();
-  } catch (error) {
-    console.error("School email sync failed:", error);
-    if (status) {
-      status.textContent = error.message || "Could not sync email reminders.";
-      status.className = "school-email-status is-error";
-    }
-  }
-}
-
-async function sendSchoolEmailTest() {
-  const status = document.querySelector("#school-email-status");
-  try {
-    if (status) {
-      status.textContent = "Sending test briefing…";
-      status.className = "school-email-status";
-    }
-    await postSchoolEmailPayload("test");
-    if (status) {
-      status.textContent = "Test request sent. Check amcooney@asu.edu in a moment.";
-      status.className = "school-email-status is-success";
-    }
-  } catch (error) {
-    console.error("School email test failed:", error);
-    if (status) {
-      status.textContent = error.message || "Could not send the test briefing.";
-      status.className = "school-email-status is-error";
-    }
-  }
-}
-
-function renderSchoolEmailSettings() {
-  const endpointInput = document.querySelector("#school-email-endpoint");
-  const tokenInput = document.querySelector("#school-email-token");
-  const enabledInput = document.querySelector("#school-email-enabled");
-  const status = document.querySelector("#school-email-status");
-  if (!endpointInput || !tokenInput || !enabledInput) return;
-
-  endpointInput.value = data.emailReminders?.endpoint || "";
-  tokenInput.value = data.emailReminders?.token || "";
-  enabledInput.checked = Boolean(data.emailReminders?.enabled);
-
-  if (status && data.emailReminders?.lastSyncAt) {
-    const synced = new Date(data.emailReminders.lastSyncAt);
-    if (!Number.isNaN(synced.getTime())) {
-      status.textContent = `Last synced ${new Intl.DateTimeFormat(undefined, {
-        month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
-      }).format(synced)}.`;
-      status.className = "school-email-status";
-    }
-  }
-}
-
-const schoolEmailForm = document.querySelector("#school-email-form");
-schoolEmailForm?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const endpoint = document.querySelector("#school-email-endpoint")?.value.trim() || "";
-  const token = document.querySelector("#school-email-token")?.value.trim() || "";
-  const enabled = Boolean(document.querySelector("#school-email-enabled")?.checked);
-
-  if (enabled && (!endpoint || !token)) {
-    const status = document.querySelector("#school-email-status");
-    if (status) {
-      status.textContent = "Enter the Apps Script web app URL and sync token before enabling reminders.";
-      status.className = "school-email-status is-error";
-    }
-    return;
-  }
-
-  data.emailReminders = {
-    ...data.emailReminders,
-    enabled,
-    endpoint,
-    token,
-    recipient: "amcooney@asu.edu",
-    timeLabel: "8:00 AM Arizona time"
-  };
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  renderSchoolEmailSettings();
-
-  if (enabled) await syncSchoolEmailReminders(true);
-});
-
-document.querySelector("#school-email-test")?.addEventListener("click", sendSchoolEmailTest);
 
 /* ---------------- Work clock-in tracker ---------------- */
 
@@ -2622,8 +2060,8 @@ function getScreenTimeScore() {
   );
   const target = Number(data.settings.screenTargetMinutes || 120);
 
-  if (nonproductiveMinutes <= target) return 30;
-  return clamp(30 * (target / nonproductiveMinutes), 0, 30);
+  if (nonproductiveMinutes <= target) return 25;
+  return clamp(25 * (target / nonproductiveMinutes), 0, 25);
 }
 
 function renderScreenTime() {
@@ -2641,47 +2079,82 @@ function renderScreenTime() {
 
   document.querySelector("#screen-time-summary").innerHTML = `
     <p>Counted as nonproductive: <strong>${nonproductiveMinutes} minutes</strong></p>
-    <p class="secondary-text">Screen Time score: ${getScreenTimeScore().toFixed(1)} / 30</p>
+    <p class="secondary-text">Screen Time score: ${getScreenTimeScore().toFixed(1)} / 25</p>
   `;
 }
 
 /* ---------------- Productivity score ---------------- */
 
+function getMondayDateFromDate(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+function getTrainingWeekStats() {
+  const workouts = Array.isArray(data.workouts) ? data.workouts : [];
+  const weeklyGoal = clamp(Number(data.settings?.weeklyWorkoutGoal || 4), 1, 7);
+  const countsByWeek = new Map();
+
+  workouts.forEach((workout) => {
+    if (!workout?.date || !/^\d{4}-\d{2}-\d{2}$/.test(workout.date)) return;
+    const parts = workout.date.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const weekKey = dateKeyFromDate(getMondayDateFromDate(d));
+    countsByWeek.set(weekKey, (countsByWeek.get(weekKey) || 0) + 1);
+  });
+
+  const currentMonday = getMondayDateFromDate(new Date());
+  const currentWeekKey = dateKeyFromDate(currentMonday);
+  const weekCount = countsByWeek.get(currentWeekKey) || 0;
+
+  let streak = 0;
+  const cursor = new Date(currentMonday);
+  if (weekCount < weeklyGoal) {
+    cursor.setDate(cursor.getDate() - 7);
+  }
+  while ((countsByWeek.get(dateKeyFromDate(cursor)) || 0) >= weeklyGoal) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 7);
+  }
+
+  return { weekCount, weeklyGoal, streak, total: workouts.length };
+}
+
+function getTrainingScore() {
+  const { weekCount, weeklyGoal } = getTrainingWeekStats();
+  return clamp((weekCount / weeklyGoal) * 15, 0, 15);
+}
+
 function getGoalScore() {
   const today = todayKey();
   const responsibilities = [];
 
-  data.goals.filter((goal) => goal.category !== "school").forEach((goal) => {
-    if (goal.completed) {
-      if (goal.completedAt?.slice(0, 10) === today) responsibilities.push({ completed: true });
-    } else if (goal.deadline <= today) {
-      responsibilities.push({ completed: false });
-    }
-  });
+  (Array.isArray(data.goals) ? data.goals : [])
+    .filter((goal) => goal.category !== "school")
+    .forEach((goal) => {
+      if (goal.completed) {
+        if (goal.completedAt?.slice(0, 10) === today) responsibilities.push({ completed: true });
+      } else if (goal.deadline <= today) {
+        responsibilities.push({ completed: false });
+      }
+    });
 
-  data.schoolAssignments.forEach((assignment) => {
-    if (assignment.subdeadlines.length) {
-      assignment.subdeadlines.forEach((sub) => {
-        if (sub.completed) {
-          if (sub.completedAt?.slice(0, 10) === today) responsibilities.push({ completed: true });
-        } else if (sub.deadline <= today) responsibilities.push({ completed: false });
-      });
-    } else if (assignment.completed) {
-      if (assignment.completedAt?.slice(0, 10) === today) responsibilities.push({ completed: true });
-    } else if (assignment.deadline <= today) responsibilities.push({ completed: false });
-  });
-
-  if (!responsibilities.length) return 70;
-  return (responsibilities.filter((item) => item.completed).length / responsibilities.length) * 70;
+  if (!responsibilities.length) return 60;
+  return (responsibilities.filter((item) => item.completed).length / responsibilities.length) * 60;
 }
 
 function getProductivityScore() {
   const goalScore = getGoalScore();
   const screenScore = getScreenTimeScore();
+  const trainingScore = getTrainingScore();
   return {
     goalScore,
     screenScore,
-    total: Math.round(goalScore + screenScore)
+    trainingScore,
+    total: Math.round(goalScore + screenScore + trainingScore)
   };
 }
 
@@ -2690,8 +2163,9 @@ function renderScore() {
   document.querySelector("#score-value").textContent = score.total;
   document.querySelector("#review-score").textContent = score.total;
   document.querySelector("#score-breakdown").innerHTML = `
-    <div class="score-row"><span>To-do completion</span><strong>${score.goalScore.toFixed(1)} / 70</strong></div>
-    <div class="score-row"><span>Screen Time</span><strong>${score.screenScore.toFixed(1)} / 30</strong></div>
+    <div class="score-row"><span>To-do completion</span><strong>${score.goalScore.toFixed(1)} / 60</strong></div>
+    <div class="score-row"><span>Screen Time</span><strong>${score.screenScore.toFixed(1)} / 25</strong></div>
+    <div class="score-row"><span>Training (weekly pace)</span><strong>${score.trainingScore.toFixed(1)} / 15</strong></div>
   `;
 }
 
@@ -2731,15 +2205,17 @@ function renderDate() {
 function render() {
   renderDate();
   renderGoals();
-  renderSchoolHome();
-  renderSchoolEmailSettings();
-  if (activeSchoolClassId) renderSchoolAssignments();
   renderWorkClockIn();
   renderWeight();
   renderBook();
   renderBible();
   renderScreenTime();
+  window.__dialedRenderTraining?.();
   renderScore();
+  const activeTab = document.querySelector(".tab-button.active")?.dataset.tab || "home";
+  if (pageTitle) {
+    pageTitle.textContent = TAB_TITLES[activeTab] || "Home";
+  }
 }
 
 window.addEventListener("resize", () => {
@@ -2772,6 +2248,7 @@ render();
   const THEME_KEY = "personal-productivity-theme";
   const themeBtn = document.querySelector("#theme-toggle-button");
   const themeLabel = document.querySelector("#theme-toggle-label");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
   const exportBtn = document.querySelector("#export-data-button");
   const importBtn = document.querySelector("#import-data-button");
   const importInput = document.querySelector("#import-data-input");
@@ -2781,6 +2258,9 @@ render();
     document.documentElement.classList.toggle("dark", isDark);
     if (themeLabel) {
       themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+    }
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isDark ? "#111113" : "#f7f7f8");
     }
   }
 
@@ -2798,9 +2278,9 @@ render();
     const blob = new Blob([raw], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const dateStr = todayKey();
     a.href = url;
-    a.download = `productivity-backup-${dateStr}.json`;
+    a.download = `dialed-backup-${dateStr}.json`;
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -2820,7 +2300,8 @@ render();
           throw new Error("Invalid backup format");
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-        window.location.reload();
+        data = loadData();
+        render();
       } catch (err) {
         alert("Could not import backup: invalid JSON file.");
       }
@@ -2830,128 +2311,8 @@ render();
   });
 })();
 
-/* ---------------- Unified Tasks & Training Tracker ---------------- */
-(function initUnifiedTasksAndTraining() {
-  const CATEGORY_LABELS = {
-    work: "Work",
-    personal: "Personal",
-    spiritual: "Faith",
-    social: "Social"
-  };
-
-  let activeTaskFilter = "all";
-  const unifiedGoalsEl = document.querySelector("#unified-goals");
-  const filterPills = document.querySelectorAll("#task-filter-pills .filter-pill");
-  const addUnifiedBtn = document.querySelector("#add-unified-goal-button");
-  const goalCategoryHidden = document.querySelector("#goal-category");
-  const goalCategorySelect = document.querySelector("#goal-category-select");
-  const goalDialogEl = document.querySelector("#goal-dialog");
-  const goalFormEl = document.querySelector("#goal-form");
-
-  function renderUnifiedGoals() {
-    if (!unifiedGoalsEl) return;
-    const cats = activeTaskFilter === "all" ? categories : [activeTaskFilter];
-    const items = [];
-    cats.forEach((cat) => {
-      const list = Array.isArray(data.goals?.[cat]) ? data.goals[cat] : [];
-      list.forEach((goal) => items.push({ category: cat, goal }));
-    });
-
-    if (items.length === 0) {
-      unifiedGoalsEl.innerHTML = `<p class="secondary-text">No to-dos here yet. Click "Add to-do" to create one.</p>`;
-      return;
-    }
-
-    unifiedGoalsEl.innerHTML = "";
-    items.forEach(({ category, goal }) => {
-      const card = document.createElement("article");
-      card.className = `goal-card${goal.completed ? " completed" : ""}`;
-
-      const top = document.createElement("div");
-      top.className = "goal-top-line";
-
-      const left = document.createElement("div");
-      left.style.display = "flex";
-      left.style.alignItems = "center";
-      left.style.gap = "10px";
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = Boolean(goal.completed);
-      checkbox.setAttribute("aria-label", `Mark ${goal.title} complete`);
-      checkbox.addEventListener("change", () => {
-        goal.completed = checkbox.checked;
-        if (typeof saveData === "function") saveData();
-        renderUnifiedGoals();
-      });
-
-      const title = document.createElement("span");
-      title.textContent = goal.title || "Untitled";
-      if (goal.completed) {
-        title.style.textDecoration = "line-through";
-        title.style.opacity = "0.6";
-      }
-
-      left.appendChild(checkbox);
-      left.appendChild(title);
-
-      const right = document.createElement("div");
-      right.style.display = "flex";
-      right.style.alignItems = "center";
-      right.style.gap = "8px";
-
-      const badge = document.createElement("span");
-      badge.className = "category-badge";
-      badge.textContent = CATEGORY_LABELS[category] || category;
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "delete-goal-button";
-      delBtn.textContent = "Delete";
-      delBtn.addEventListener("click", () => {
-        data.goals[category] = (data.goals[category] || []).filter((g) => g.id !== goal.id);
-        if (typeof saveData === "function") saveData();
-        renderUnifiedGoals();
-      });
-
-      right.appendChild(badge);
-      right.appendChild(delBtn);
-
-      top.appendChild(left);
-      top.appendChild(right);
-      card.appendChild(top);
-      unifiedGoalsEl.appendChild(card);
-    });
-  }
-
-  filterPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      activeTaskFilter = pill.dataset.filter || "all";
-      filterPills.forEach((p) => p.classList.toggle("active", p === pill));
-      renderUnifiedGoals();
-    });
-  });
-
-  if (goalCategorySelect && goalCategoryHidden) {
-    goalCategorySelect.addEventListener("change", () => {
-      goalCategoryHidden.value = goalCategorySelect.value;
-    });
-  }
-
-  addUnifiedBtn?.addEventListener("click", () => {
-    const defaultCat = activeTaskFilter === "all" ? "work" : activeTaskFilter;
-    if (goalCategorySelect) goalCategorySelect.value = defaultCat;
-    if (goalCategoryHidden) goalCategoryHidden.value = defaultCat;
-    goalDialogEl?.showModal();
-  });
-
-  goalFormEl?.addEventListener("submit", () => {
-    setTimeout(renderUnifiedGoals, 0);
-  });
-
-  renderUnifiedGoals();
-
-  /* --- Training / Lifting Tracker --- */
+/* ---------------- Training / Lifting Tracker ---------------- */
+(function initTrainingTracker() {
   if (!Array.isArray(data.workouts)) {
     data.workouts = [];
   }
@@ -2964,58 +2325,65 @@ render();
   const workoutListEl = document.querySelector("#workout-list");
   const weekStripEl = document.querySelector("#training-week-strip");
   const weekBadgeEl = document.querySelector("#training-week-badge");
-  const streakTextEl = document.querySelector("#training-streak-text");
+  const streakValueEl = document.querySelector("#training-streak-value");
+  const totalValueEl = document.querySelector("#training-total-value");
+  const weeklyGoalInput = document.querySelector("#training-goal-input");
 
   if (workoutDateInput && !workoutDateInput.value) {
-    workoutDateInput.value = new Date().toISOString().slice(0, 10);
+    workoutDateInput.value = todayKey();
   }
 
-  function getMondayOfCurrentWeek() {
-    const now = new Date();
-    const day = now.getDay();
-    const diff = (day === 0 ? -6 : 1 - day);
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff);
-    monday.setHours(0, 0, 0, 0);
-    return monday;
-  }
+  weeklyGoalInput?.addEventListener("change", () => {
+    data.settings = data.settings || {};
+    data.settings.weeklyWorkoutGoal = clamp(Number(weeklyGoalInput.value || 4), 1, 7);
+    saveData();
+    renderTraining();
+    renderScore();
+  });
 
   function renderTraining() {
     const workouts = Array.isArray(data.workouts) ? data.workouts : [];
     const sorted = [...workouts].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const stats = getTrainingWeekStats();
 
-    // Weekly strip (Mon - Sun)
+    if (weeklyGoalInput) {
+      weeklyGoalInput.value = String(stats.weeklyGoal);
+    }
+
     if (weekStripEl) {
-      const monday = getMondayOfCurrentWeek();
+      const monday = getMondayDateFromDate(new Date());
       const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
       const workoutDates = new Set(workouts.map((w) => w.date));
-      let weekCount = 0;
+      const todayStr = todayKey();
 
       weekStripEl.innerHTML = "";
       dayNames.forEach((label, idx) => {
         const d = new Date(monday);
         d.setDate(monday.getDate() + idx);
-        const iso = d.toISOString().slice(0, 10);
-        const done = workoutDates.has(iso);
-        if (done) weekCount += 1;
+        const key = dateKeyFromDate(d);
+        const done = workoutDates.has(key);
+        const isToday = key === todayStr;
 
         const cell = document.createElement("div");
-        cell.className = `week-day-pill${done ? " done" : ""}`;
+        cell.className = `week-day-pill${done ? " done" : ""}${isToday ? " is-today" : ""}`;
         cell.innerHTML = `<span>${label}</span><strong>${done ? "✓" : "–"}</strong>`;
         weekStripEl.appendChild(cell);
       });
+    }
 
-      if (weekBadgeEl) {
-        weekBadgeEl.textContent = `${weekCount} workout${weekCount === 1 ? "" : "s"} this week`;
-      }
-      if (streakTextEl) {
-        streakTextEl.textContent = `Total logged: ${workouts.length} workout${workouts.length === 1 ? "" : "s"}`;
-      }
+    if (weekBadgeEl) {
+      weekBadgeEl.textContent = `${stats.weekCount} / ${stats.weeklyGoal} this week`;
+    }
+    if (streakValueEl) {
+      streakValueEl.textContent = `${stats.streak} ${stats.streak === 1 ? "wk" : "wks"}`;
+    }
+    if (totalValueEl) {
+      totalValueEl.textContent = String(stats.total);
     }
 
     if (!workoutListEl) return;
     if (sorted.length === 0) {
-      workoutListEl.innerHTML = `<p class="secondary-text">No workouts logged yet. Add your first session on the left.</p>`;
+      workoutListEl.innerHTML = `<article class="card empty-todo-list">No workouts logged yet. Add your first session on the left.</article>`;
       return;
     }
 
@@ -3033,18 +2401,24 @@ render();
       const metaEl = document.createElement("div");
       metaEl.className = "secondary-text";
       metaEl.style.fontSize = "13px";
-      metaEl.textContent = w.duration ? `${w.date} · ${w.duration} min` : w.date;
+      const formattedDate = /^\d{4}-\d{2}-\d{2}$/.test(w.date || "")
+        ? formatLongDate(w.date)
+        : (w.date || "");
+      metaEl.textContent = w.duration ? `${formattedDate} · ${w.duration} min` : formattedDate;
       titleWrap.appendChild(titleEl);
       titleWrap.appendChild(metaEl);
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
-      delBtn.className = "delete-goal-button";
-      delBtn.textContent = "Delete";
+      delBtn.className = "todo-delete";
+      delBtn.textContent = "×";
+      delBtn.setAttribute("aria-label", `Delete ${w.title || "workout"}`);
+      delBtn.title = "Delete";
       delBtn.addEventListener("click", () => {
         data.workouts = data.workouts.filter((item) => item.id !== w.id);
-        if (typeof saveData === "function") saveData();
+        saveData();
         renderTraining();
+        renderScore();
       });
 
       top.appendChild(titleWrap);
@@ -3067,25 +2441,27 @@ render();
   workoutForm?.addEventListener("submit", (event) => {
     event.preventDefault();
     const title = workoutTitleInput?.value.trim();
-    const date = workoutDateInput?.value || new Date().toISOString().slice(0, 10);
+    const date = workoutDateInput?.value || todayKey();
     const duration = workoutDurationInput?.value ? Number(workoutDurationInput.value) : null;
     const notes = workoutNotesInput?.value.trim() || "";
     if (!title) return;
 
     data.workouts.push({
-      id: `w-${Date.now()}`,
+      id: `w-${makeId()}`,
       title,
       date,
       duration,
       notes
     });
 
-    if (typeof saveData === "function") saveData();
+    saveData();
     workoutForm.reset();
-    if (workoutDateInput) workoutDateInput.value = new Date().toISOString().slice(0, 10);
+    if (workoutDateInput) workoutDateInput.value = todayKey();
     renderTraining();
+    renderScore();
   });
 
+  window.__dialedRenderTraining = renderTraining;
   renderTraining();
 })();
 
@@ -3101,11 +2477,13 @@ render();
       doc.documentElement.style.background = "transparent";
       doc.body.style.background = "transparent";
       doc.body.style.zoom = "1";
-      const contentWidth = doc.documentElement?.scrollWidth || doc.body.scrollWidth;
+
       const frameWidth = frame.clientWidth;
-      if (frameWidth > 0 && contentWidth > frameWidth) {
+      const contentWidth = doc.documentElement?.scrollWidth || doc.body.scrollWidth;
+      if (frameWidth > 0 && contentWidth > frameWidth + 4) {
         doc.body.style.zoom = String(frameWidth / contentWidth);
       }
+
       const height = Math.max(doc.body.scrollHeight, doc.documentElement?.scrollHeight || 0);
       if (height > 200) {
         frame.style.height = `${height + 24}px`;
@@ -3115,21 +2493,101 @@ render();
     }
   }
 
-  frame.addEventListener("load", resizeFrame);
+  frame.addEventListener("load", () => {
+    resizeFrame();
+    try {
+      const doc = frame.contentDocument || frame.contentWindow?.document;
+      doc?.querySelectorAll("img").forEach((img) => {
+        if (!img.complete) {
+          img.addEventListener("load", resizeFrame, { once: true });
+          img.addEventListener("error", resizeFrame, { once: true });
+        }
+      });
+    } catch (_) {}
+    window.setTimeout(resizeFrame, 300);
+  });
+
   window.addEventListener("resize", resizeFrame);
+  window.__dialedResizeMorningGlory = resizeFrame;
 })();
 
-/* ---------------- Cloud Sync (Google Apps Script) ---------------- */
+/* ---------------- Cloud Sync (Google Apps Script + Drive) ---------------- */
 (function initCloudSync() {
   const SYNC_URL_KEY = "dialed-sync-url";
   const SYNC_TOKEN_KEY = "dialed-sync-token";
-  const syncBtn = document.querySelector("#cloud-sync-button");
+  const SYNC_AUTO_KEY = "dialed-sync-auto";
+  const SYNC_LAST_KEY = "dialed-sync-last-at";
 
-  async function callSync(action, extra = {}) {
-    const url = localStorage.getItem(SYNC_URL_KEY);
-    const token = localStorage.getItem(SYNC_TOKEN_KEY);
-    if (!url || !token) return null;
+  const openBtn = document.querySelector("#cloud-sync-button");
+  const mobileBtn = document.querySelector("#mobile-sync-button");
+  const dialog = document.querySelector("#sync-dialog");
+  const urlInput = document.querySelector("#sync-url-input");
+  const tokenInput = document.querySelector("#sync-token-input");
+  const autoInput = document.querySelector("#sync-auto-input");
+  const statusEl = document.querySelector("#sync-status");
+  const pushBtn = document.querySelector("#sync-push-button");
+  const pullBtn = document.querySelector("#sync-pull-button");
+  const clearBtn = document.querySelector("#sync-clear-button");
+  const closeBtn = document.querySelector("#close-sync-button");
 
+  let autoSyncTimer = null;
+  let suppressAutoSync = false;
+
+  function setStatus(message, isError = false) {
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.className = `sync-status${isError ? " is-error" : " secondary-text"}`;
+  }
+
+  function formatSyncTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(d);
+  }
+
+  function getConfig() {
+    return {
+      url: (localStorage.getItem(SYNC_URL_KEY) || "").trim(),
+      token: (localStorage.getItem(SYNC_TOKEN_KEY) || "").trim(),
+      auto: localStorage.getItem(SYNC_AUTO_KEY) === "true",
+      lastAt: localStorage.getItem(SYNC_LAST_KEY) || ""
+    };
+  }
+
+  function saveConfigFromInputs() {
+    const url = urlInput?.value.trim() || "";
+    const token = tokenInput?.value.trim() || "";
+    const auto = Boolean(autoInput?.checked);
+
+    if (url) localStorage.setItem(SYNC_URL_KEY, url);
+    if (token) localStorage.setItem(SYNC_TOKEN_KEY, token);
+    localStorage.setItem(SYNC_AUTO_KEY, String(auto));
+
+    return { url, token, auto };
+  }
+
+  function populateModal() {
+    const cfg = getConfig();
+    if (urlInput) urlInput.value = cfg.url;
+    if (tokenInput) tokenInput.value = cfg.token;
+    if (autoInput) autoInput.checked = cfg.auto;
+
+    if (!cfg.url || !cfg.token) {
+      setStatus("Enter your Apps Script Web App URL and Sync token to connect.");
+    } else if (cfg.lastAt) {
+      setStatus(`Last synced ${formatSyncTime(cfg.lastAt)}.`);
+    } else {
+      setStatus("Connected. Ready to push or pull.");
+    }
+  }
+
+  async function callSync(url, token, action, extra = {}) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -3138,45 +2596,111 @@ render();
     return res.json();
   }
 
-  syncBtn?.addEventListener("click", async () => {
-    let url = localStorage.getItem(SYNC_URL_KEY) || "";
-    let token = localStorage.getItem(SYNC_TOKEN_KEY) || "";
-
-    if (!url || !token) {
-      url = prompt("Paste your Google Apps Script Web App URL:", url) || "";
-      if (!url.trim()) return;
-      token = prompt("Paste your SYNC_TOKEN:", token) || "";
-      if (!token.trim()) return;
-      localStorage.setItem(SYNC_URL_KEY, url.trim());
-      localStorage.setItem(SYNC_TOKEN_KEY, token.trim());
+  async function pushToCloud({ silent = false } = {}) {
+    const cfg = silent ? getConfig() : saveConfigFromInputs();
+    if (!cfg.url || !cfg.token) {
+      if (!silent) setStatus("Please enter both your Web App URL and Sync token.", true);
+      return;
     }
 
-    const choice = prompt('Type "push" to save this device to Cloud, or "pull" to load from Cloud:', "push");
-    if (!choice) return;
+    if (!silent) setStatus("Pushing to Google Drive...");
 
     try {
-      if (choice.toLowerCase().trim() === "pull") {
-        const result = await callSync("loadState");
-        if (result?.ok && result.state) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(result.state));
-          window.location.reload();
-        } else {
-          alert("No cloud state found yet (or invalid token).");
-        }
-      } else {
-        const result = await callSync("saveState", { state: data });
-        if (result?.ok) {
-          alert("Synced to cloud!");
-        } else {
-          alert(`Sync failed: ${result?.error || "Unknown error"}`);
+      const updatedAt = data.updatedAt || new Date().toISOString();
+      const lastAt = localStorage.getItem(SYNC_LAST_KEY) || "";
+
+      if (!silent && lastAt) {
+        const remoteCheck = await callSync(cfg.url, cfg.token, "loadState");
+        if (
+          remoteCheck?.ok &&
+          remoteCheck.updatedAt &&
+          remoteCheck.updatedAt > lastAt &&
+          remoteCheck.updatedAt > updatedAt
+        ) {
+          const proceed = window.confirm(
+            `Cloud has newer data from ${formatSyncTime(remoteCheck.updatedAt)}. Overwrite it with this device?`
+          );
+          if (!proceed) {
+            setStatus("Push cancelled. Pull to load newer cloud data.");
+            return;
+          }
         }
       }
-    } catch (err) {
-      alert("Cloud sync error. Check your Web App URL and token.");
-    }
-  });
-})();
 
-document.querySelector("#mobile-sync-button")?.addEventListener("click", () => {
-  document.querySelector("#cloud-sync-button")?.click();
-});
+      const result = await callSync(cfg.url, cfg.token, "saveState", {
+        state: data,
+        updatedAt
+      });
+
+      if (result?.ok) {
+        const stamp = result.savedAt || new Date().toISOString();
+        localStorage.setItem(SYNC_LAST_KEY, stamp);
+        if (!silent) setStatus(`Synced to Google Drive at ${formatSyncTime(stamp)}.`);
+      } else if (!silent) {
+        setStatus(`Sync failed: ${result?.error || "Unknown error"}`, true);
+      }
+    } catch (error) {
+      if (!silent) setStatus("Could not reach Apps Script. Check URL, token, and deployment access.", true);
+    }
+  }
+
+  async function pullFromCloud() {
+    const cfg = saveConfigFromInputs();
+    if (!cfg.url || !cfg.token) {
+      setStatus("Please enter both your Web App URL and Sync token.", true);
+      return;
+    }
+
+    setStatus("Pulling from Google Drive...");
+
+    try {
+      const result = await callSync(cfg.url, cfg.token, "loadState");
+      if (result?.ok && result.state && typeof result.state === "object") {
+        suppressAutoSync = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(result.state));
+        data = loadData();
+        const stamp = result.updatedAt || result.savedAt || new Date().toISOString();
+        localStorage.setItem(SYNC_LAST_KEY, stamp);
+        render();
+        suppressAutoSync = false;
+        setStatus(`Pulled data from ${formatSyncTime(stamp)}.`);
+      } else {
+        setStatus("No cloud backup found yet (or invalid token).", true);
+      }
+    } catch (error) {
+      suppressAutoSync = false;
+      setStatus("Could not pull from Apps Script. Check URL and token.", true);
+    }
+  }
+
+  function queueAutoSync() {
+    if (suppressAutoSync) return;
+    const cfg = getConfig();
+    if (!cfg.auto || !cfg.url || !cfg.token) return;
+    window.clearTimeout(autoSyncTimer);
+    autoSyncTimer = window.setTimeout(() => {
+      pushToCloud({ silent: true });
+    }, 2500);
+  }
+
+  window.__dialedQueueAutoSync = queueAutoSync;
+
+  function openSyncDialog() {
+    populateModal();
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  openBtn?.addEventListener("click", openSyncDialog);
+  mobileBtn?.addEventListener("click", openSyncDialog);
+  pushBtn?.addEventListener("click", () => pushToCloud({ silent: false }));
+  pullBtn?.addEventListener("click", pullFromCloud);
+  autoInput?.addEventListener("change", saveConfigFromInputs);
+  clearBtn?.addEventListener("click", () => {
+    localStorage.removeItem(SYNC_URL_KEY);
+    localStorage.removeItem(SYNC_TOKEN_KEY);
+    localStorage.removeItem(SYNC_AUTO_KEY);
+    localStorage.removeItem(SYNC_LAST_KEY);
+    populateModal();
+  });
+  closeBtn?.addEventListener("click", () => dialog?.close());
+})();

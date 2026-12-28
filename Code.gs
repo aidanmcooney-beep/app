@@ -79,15 +79,28 @@ function doPost(e) {
     }
 
     if (payload.action === 'saveState') {
-      const stateJson = JSON.stringify(payload.state || {});
-      PropertiesService.getScriptProperties().setProperty('DIALED_STATE', stateJson);
-      return jsonResponse_({ ok: true, action: 'saveState', savedAt: new Date().toISOString() });
+      const savedAt = new Date().toISOString();
+      const updatedAt = payload.updatedAt || savedAt;
+      const envelope = saveDialedState_(payload.state || {}, updatedAt, savedAt);
+      return jsonResponse_({
+        ok: true,
+        action: 'saveState',
+        storage: 'drive',
+        savedAt: envelope.savedAt,
+        updatedAt: envelope.updatedAt
+      });
     }
 
     if (payload.action === 'loadState') {
-      const raw = PropertiesService.getScriptProperties().getProperty('DIALED_STATE');
-      const state = raw ? JSON.parse(raw) : null;
-      return jsonResponse_({ ok: true, action: 'loadState', state: state });
+      const envelope = loadDialedState_();
+      return jsonResponse_({
+        ok: true,
+        action: 'loadState',
+        storage: envelope ? envelope.storage : 'none',
+        state: envelope ? envelope.state : null,
+        updatedAt: envelope ? envelope.updatedAt : null,
+        savedAt: envelope ? envelope.savedAt : null
+      });
     }
 
     return jsonResponse_({ ok: true, action: payload.action || 'sync' });
@@ -95,6 +108,101 @@ function doPost(e) {
     console.error(error);
     return jsonResponse_({ ok: false, error: String(error.message || error) });
   }
+}
+
+function getOrCreateDialedStateFile_() {
+  const props = PropertiesService.getScriptProperties();
+  const existingId = props.getProperty('DIALED_STATE_FILE_ID');
+
+  if (existingId) {
+    try {
+      const file = DriveApp.getFileById(existingId);
+      if (!file.isTrashed()) {
+        return file;
+      }
+    } catch (error) {
+      console.warn('Stored state file unavailable; creating a new one.');
+    }
+  }
+
+  const fileName = 'dialed-state.json';
+  const existingFiles = DriveApp.getFilesByName(fileName);
+  if (existingFiles.hasNext()) {
+    const file = existingFiles.next();
+    props.setProperty('DIALED_STATE_FILE_ID', file.getId());
+    return file;
+  }
+
+  const created = DriveApp.createFile(fileName, '{}', MimeType.PLAIN_TEXT);
+  props.setProperty('DIALED_STATE_FILE_ID', created.getId());
+  return created;
+}
+
+function saveDialedState_(state, updatedAt, savedAt) {
+  const file = getOrCreateDialedStateFile_();
+  const envelope = {
+    version: 2,
+    updatedAt: updatedAt,
+    savedAt: savedAt,
+    state: state
+  };
+
+  file.setContent(JSON.stringify(envelope));
+
+  // Clear legacy 9 KB PropertiesService entry after migrating to Drive.
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('DIALED_STATE')) {
+    props.deleteProperty('DIALED_STATE');
+  }
+  props.setProperty('DIALED_STATE_UPDATED_AT', updatedAt);
+
+  return envelope;
+}
+
+function loadDialedState_() {
+  const props = PropertiesService.getScriptProperties();
+  const existingId = props.getProperty('DIALED_STATE_FILE_ID');
+
+  if (existingId) {
+    try {
+      const file = DriveApp.getFileById(existingId);
+      if (!file.isTrashed()) {
+        const raw = file.getBlob().getDataAsString();
+        if (raw && raw.trim() && raw.trim() !== '{}') {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.state) {
+            return {
+              storage: 'drive',
+              state: parsed.state,
+              updatedAt: parsed.updatedAt || null,
+              savedAt: parsed.savedAt || null
+            };
+          }
+          return {
+            storage: 'drive',
+            state: parsed,
+            updatedAt: props.getProperty('DIALED_STATE_UPDATED_AT') || null,
+            savedAt: null
+          };
+        }
+      }
+    } catch (error) {
+      console.warn('Could not read Drive state file:', error);
+    }
+  }
+
+  // Fallback migration from legacy PropertiesService storage.
+  const legacyRaw = props.getProperty('DIALED_STATE');
+  if (legacyRaw) {
+    return {
+      storage: 'properties-legacy',
+      state: JSON.parse(legacyRaw),
+      updatedAt: props.getProperty('DIALED_STATE_UPDATED_AT') || null,
+      savedAt: null
+    };
+  }
+
+  return null;
 }
 
 function verifyToken_(token) {

@@ -20,7 +20,7 @@
   <header class="app-header">
     <div>
       <p class="eyebrow" id="today-date"></p>
-      <h1 id="page-title">Work</h1>
+      <h1 id="page-title">Home</h1>
     </div>
 
     <div style="display: flex; align-items: center; gap: 8px;">
@@ -290,10 +290,31 @@
           <article class="card">
             <div class="section-heading">
               <h3>Weekly Accountability</h3>
-              <span id="training-week-badge" class="secondary-text">0 workouts this week</span>
+              <span id="training-week-badge" class="secondary-text">0 / 4 this week</span>
             </div>
             <div class="training-week-strip" id="training-week-strip" aria-label="This week's workout days"></div>
-            <p id="training-streak-text" class="secondary-text" style="margin-top: 12px; margin-bottom: 0;"></p>
+            <div class="training-stats-grid">
+              <div class="clockin-stat">
+                <strong id="training-streak-value">0 wks</strong>
+                <small>Weekly streak</small>
+              </div>
+              <div class="clockin-stat">
+                <strong id="training-total-value">0</strong>
+                <small>Total workouts</small>
+              </div>
+              <label class="training-goal-field" for="training-goal-input">
+                <small>Weekly goal</small>
+                <select id="training-goal-input" aria-label="Weekly workout goal">
+                  <option value="1">1 / wk</option>
+                  <option value="2">2 / wk</option>
+                  <option value="3">3 / wk</option>
+                  <option value="4" selected>4 / wk</option>
+                  <option value="5">5 / wk</option>
+                  <option value="6">6 / wk</option>
+                  <option value="7">7 / wk</option>
+                </select>
+              </label>
+            </div>
           </article>
 
           <article class="card">
@@ -407,9 +428,9 @@
     <form id="goal-form">
       <input id="goal-category" name="goalCategory" type="hidden">
       <h2>Add to-do</h2>
-      <label>
+      <label for="goal-category-select">
         Category
-        <select id="goal-category-select">
+        <select id="goal-category-select" name="goalCategorySelect">
           <option value="work">Work</option>
           <option value="personal">Personal</option>
           <option value="spiritual">Faith</option>
@@ -454,76 +475,42 @@
       <button id="close-review" type="button">Close</button>
     </article>
   </dialog>
-<!-- School assignment dialog -->
-<dialog id="assignment-dialog">
-  <form id="assignment-form">
 
-    <h2>New Assignment</h2>
+  <dialog id="sync-dialog">
+    <form id="sync-form" method="dialog">
+      <h2>Cloud Sync</h2>
+      <p class="secondary-text">
+        Sync your tasks, workouts, weight, reading, and Bible progress across devices using a private JSON file in your Google Drive.
+      </p>
 
-    <input
-      id="assignment-class-id"
-      type="hidden"
-    >
+      <label for="sync-url-input">
+        Apps Script Web App URL
+        <input id="sync-url-input" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+      </label>
 
-    <label for="assignment-title">
-      Assignment
+      <label for="sync-token-input">
+        Sync token
+        <input id="sync-token-input" type="password" autocomplete="off" placeholder="Paste your SYNC_TOKEN">
+      </label>
 
-      <input
-        id="assignment-title"
-        type="text"
-        placeholder="Homework 1"
-        autocomplete="off"
-        required
-      >
-    </label>
+      <label class="sync-checkbox-row" for="sync-auto-input">
+        <input id="sync-auto-input" type="checkbox">
+        <span>Auto-push changes in the background</span>
+      </label>
 
-    <label for="assignment-deadline">
-      Final due date
+      <p id="sync-status" class="sync-status secondary-text" aria-live="polite">Not configured yet.</p>
 
-      <input
-        id="assignment-deadline"
-        type="date"
-        required
-      >
-    </label>
-
-    <div class="subdeadline-builder-heading">
-      <div>
-        <strong>Subdeadlines</strong>
-
-        <p class="secondary-text">
-          Optional smaller deadlines within
-          this assignment.
-        </p>
+      <div class="sync-actions">
+        <button id="sync-push-button" class="primary-button" type="button">Push to cloud</button>
+        <button id="sync-pull-button" class="secondary-button" type="button">Pull from cloud</button>
       </div>
 
-      <button
-        id="add-subdeadline-row"
-        type="button"
-        class="secondary-button"
-      >
-        + Add
-      </button>
-    </div>
-
-    <div id="subdeadline-builder"></div>
-
-    <div class="dialog-buttons">
-      <button
-        id="cancel-assignment"
-        class="secondary-button"
-        type="button"
-      >
-        Cancel
-      </button>
-
-      <button type="submit">
-        Create Assignment
-      </button>
-    </div>
-
-  </form>
-</dialog>
+      <div class="dialog-buttons">
+        <button id="sync-clear-button" class="secondary-button" type="button">Disconnect</button>
+        <button id="close-sync-button" class="secondary-button" type="button">Close</button>
+      </div>
+    </form>
+  </dialog>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -2532,6 +2532,8 @@ render();
 
   let autoSyncTimer = null;
   let suppressAutoSync = false;
+  let isSyncing = false;
+  let lastAutoPullAt = 0;
 
   function setStatus(message, isError = false) {
     if (!statusEl) return;
@@ -2552,10 +2554,13 @@ render();
   }
 
   function getConfig() {
+    const url = (localStorage.getItem(SYNC_URL_KEY) || "").trim();
+    const token = (localStorage.getItem(SYNC_TOKEN_KEY) || "").trim();
+    const storedAuto = localStorage.getItem(SYNC_AUTO_KEY);
     return {
-      url: (localStorage.getItem(SYNC_URL_KEY) || "").trim(),
-      token: (localStorage.getItem(SYNC_TOKEN_KEY) || "").trim(),
-      auto: localStorage.getItem(SYNC_AUTO_KEY) === "true",
+      url,
+      token,
+      auto: storedAuto === null ? Boolean(url && token) : storedAuto === "true",
       lastAt: localStorage.getItem(SYNC_LAST_KEY) || ""
     };
   }
@@ -2602,11 +2607,14 @@ render();
       if (!silent) setStatus("Please enter both your Web App URL and Sync token.", true);
       return;
     }
+    if (silent && isSyncing) return;
 
+    isSyncing = true;
     if (!silent) setStatus("Pushing to Google Drive...");
 
     try {
       const updatedAt = data.updatedAt || new Date().toISOString();
+      data.updatedAt = updatedAt;
       const lastAt = localStorage.getItem(SYNC_LAST_KEY) || "";
 
       if (!silent && lastAt) {
@@ -2633,7 +2641,7 @@ render();
       });
 
       if (result?.ok) {
-        const stamp = result.savedAt || new Date().toISOString();
+        const stamp = result.updatedAt || result.savedAt || updatedAt;
         localStorage.setItem(SYNC_LAST_KEY, stamp);
         if (!silent) setStatus(`Synced to Google Drive at ${formatSyncTime(stamp)}.`);
       } else if (!silent) {
@@ -2641,35 +2649,52 @@ render();
       }
     } catch (error) {
       if (!silent) setStatus("Could not reach Apps Script. Check URL, token, and deployment access.", true);
+    } finally {
+      isSyncing = false;
     }
   }
 
-  async function pullFromCloud() {
-    const cfg = saveConfigFromInputs();
+  async function pullFromCloud({ silent = false } = {}) {
+    const cfg = silent ? getConfig() : saveConfigFromInputs();
     if (!cfg.url || !cfg.token) {
-      setStatus("Please enter both your Web App URL and Sync token.", true);
+      if (!silent) setStatus("Please enter both your Web App URL and Sync token.", true);
       return;
     }
+    // Never overwrite pending local edits during a silent background pull.
+    if (silent && (isSyncing || autoSyncTimer !== null)) return;
 
-    setStatus("Pulling from Google Drive...");
+    isSyncing = true;
+    if (!silent) setStatus("Pulling from Google Drive...");
 
     try {
       const result = await callSync(cfg.url, cfg.token, "loadState");
       if (result?.ok && result.state && typeof result.state === "object") {
+        const remoteUpdated = result.updatedAt || result.state.updatedAt || "";
+        const localUpdated = data.updatedAt || "";
+
+        if (silent && localUpdated && remoteUpdated && remoteUpdated <= localUpdated) {
+          return;
+        }
+        if (silent && localUpdated && !remoteUpdated) {
+          return;
+        }
+
         suppressAutoSync = true;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(result.state));
         data = loadData();
-        const stamp = result.updatedAt || result.savedAt || new Date().toISOString();
+        const stamp = remoteUpdated || result.savedAt || new Date().toISOString();
         localStorage.setItem(SYNC_LAST_KEY, stamp);
         render();
         suppressAutoSync = false;
-        setStatus(`Pulled data from ${formatSyncTime(stamp)}.`);
-      } else {
+        if (!silent) setStatus(`Pulled data from ${formatSyncTime(stamp)}.`);
+      } else if (!silent) {
         setStatus("No cloud backup found yet (or invalid token).", true);
       }
     } catch (error) {
       suppressAutoSync = false;
-      setStatus("Could not pull from Apps Script. Check URL and token.", true);
+      if (!silent) setStatus("Could not pull from Apps Script. Check URL and token.", true);
+    } finally {
+      isSyncing = false;
     }
   }
 
@@ -2679,8 +2704,19 @@ render();
     if (!cfg.auto || !cfg.url || !cfg.token) return;
     window.clearTimeout(autoSyncTimer);
     autoSyncTimer = window.setTimeout(() => {
+      autoSyncTimer = null;
       pushToCloud({ silent: true });
-    }, 2500);
+    }, 1500);
+  }
+
+  function maybeAutoPull(force = false) {
+    const cfg = getConfig();
+    if (!cfg.auto || !cfg.url || !cfg.token) return;
+    if (!navigator.onLine) return;
+    const now = Date.now();
+    if (!force && now - lastAutoPullAt < 30000) return;
+    lastAutoPullAt = now;
+    pullFromCloud({ silent: true });
   }
 
   window.__dialedQueueAutoSync = queueAutoSync;
@@ -2693,8 +2729,11 @@ render();
   openBtn?.addEventListener("click", openSyncDialog);
   mobileBtn?.addEventListener("click", openSyncDialog);
   pushBtn?.addEventListener("click", () => pushToCloud({ silent: false }));
-  pullBtn?.addEventListener("click", pullFromCloud);
-  autoInput?.addEventListener("change", saveConfigFromInputs);
+  pullBtn?.addEventListener("click", () => pullFromCloud({ silent: false }));
+  autoInput?.addEventListener("change", () => {
+    saveConfigFromInputs();
+    if (autoInput.checked) maybeAutoPull(true);
+  });
   clearBtn?.addEventListener("click", () => {
     localStorage.removeItem(SYNC_URL_KEY);
     localStorage.removeItem(SYNC_TOKEN_KEY);
@@ -2703,4 +2742,11 @@ render();
     populateModal();
   });
   closeBtn?.addEventListener("click", () => dialog?.close());
+
+  // Automatically pull newer changes from Google Drive on open and when returning to the app.
+  window.addEventListener("load", () => maybeAutoPull(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") maybeAutoPull(false);
+  });
+  window.addEventListener("focus", () => maybeAutoPull(false));
 })();

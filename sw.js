@@ -1,4 +1,4 @@
-const CACHE_NAME = "personal-productivity-v56";
+const CACHE_NAME = "personal-productivity-v57";
 
 const APP_FILES = [
   "./",

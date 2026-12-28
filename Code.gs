@@ -475,3 +475,8 @@ function escapeHtml_(value) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
+
+function authorizeDrive() {
+  getOrCreateDialedStateFile_();
+  console.log('Drive authorized!');
+}

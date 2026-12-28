@@ -1822,7 +1822,7 @@ html.dark .lift-metric-button.active {
 .live-set-header,
 .live-set-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.85fr) 34px 28px;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.85fr) 28px;
   align-items: center;
   gap: 6px;
 }

@@ -2694,7 +2694,7 @@ render();
       const setRows = Array.from({ length: count }, (_, idx) => {
         const lastSet = last?.setsDetail?.[idx] || last?.setsDetail?.[last.setsDetail.length - 1];
         return {
-          weight: lastSet ? String(lastSet.weight) : "",
+          weight: "",
           reps: ex.reps ? String(ex.reps) : (lastSet ? String(lastSet.reps) : "10"),
           done: false
         };
@@ -2827,7 +2827,8 @@ render();
     activeSession.exercises.forEach((ex) => {
       const setRows = ensureExerciseSets(ex);
       const last = getLastLoggedExercise(ex.name);
-      const allDone = setRows.length > 0 && setRows.every((s) => s.done);
+      const isSetComplete = (s) => Number(s?.weight) > 0;
+      const allDone = setRows.length > 0 && setRows.every(isSetComplete);
 
       const row = document.createElement("div");
       row.className = `live-exercise-row${allDone ? " is-done" : ""}`;
@@ -2886,19 +2887,20 @@ render();
       // Column headers
       const header = document.createElement("div");
       header.className = "live-set-header";
-      header.innerHTML = `<span style="text-align:center;">Set</span><span>Weight (lb)</span><span>Reps</span><span style="text-align:center;">Done</span><span></span>`;
+      header.innerHTML = `<span style="text-align:center;">Set</span><span>Weight (lb)</span><span>Reps</span><span></span>`;
       row.appendChild(header);
 
       const list = document.createElement("div");
       list.className = "live-set-list";
 
       setRows.forEach((setItem, idx) => {
+        setItem.done = isSetComplete(setItem);
         const setRow = document.createElement("div");
         setRow.className = `live-set-row${setItem.done ? " is-done" : ""}`;
 
         const badge = document.createElement("span");
         badge.className = "live-set-badge";
-        badge.textContent = `#${idx + 1}`;
+        badge.textContent = setItem.done ? `✓ #${idx + 1}` : `#${idx + 1}`;
 
         const lastSet = last?.setsDetail?.[idx] || last?.setsDetail?.[last.setsDetail.length - 1];
 
@@ -2912,6 +2914,10 @@ render();
         weightInput.setAttribute("aria-label", `${ex.name || "Exercise"} set ${idx + 1} weight`);
         weightInput.addEventListener("input", () => {
           setItem.weight = weightInput.value;
+          setItem.done = isSetComplete(setItem);
+          setRow.classList.toggle("is-done", setItem.done);
+          badge.textContent = setItem.done ? `✓ #${idx + 1}` : `#${idx + 1}`;
+          row.classList.toggle("is-done", setRows.every(isSetComplete));
           saveActiveSession();
         });
 
@@ -2925,18 +2931,6 @@ render();
         repsInput.setAttribute("aria-label", `${ex.name || "Exercise"} set ${idx + 1} reps`);
         repsInput.addEventListener("input", () => {
           setItem.reps = repsInput.value;
-          saveActiveSession();
-        });
-
-        const doneCheck = document.createElement("input");
-        doneCheck.type = "checkbox";
-        doneCheck.className = "live-set-check";
-        doneCheck.checked = Boolean(setItem.done);
-        doneCheck.setAttribute("aria-label", `Mark set ${idx + 1} done`);
-        doneCheck.addEventListener("change", () => {
-          setItem.done = doneCheck.checked;
-          setRow.classList.toggle("is-done", setItem.done);
-          row.classList.toggle("is-done", setRows.every((s) => s.done));
           saveActiveSession();
         });
 
@@ -2957,7 +2951,6 @@ render();
         setRow.appendChild(badge);
         setRow.appendChild(weightInput);
         setRow.appendChild(repsInput);
-        setRow.appendChild(doneCheck);
         setRow.appendChild(delSetBtn);
         list.appendChild(setRow);
       });
@@ -2971,7 +2964,7 @@ render();
       addSetBtn.addEventListener("click", () => {
         const prev = setRows[setRows.length - 1] || { weight: "", reps: "10" };
         setRows.push({
-          weight: prev.weight ?? "",
+          weight: "",
           reps: prev.reps ?? "10",
           done: false
         });

@@ -2271,6 +2271,7 @@ render();
     const nextTheme = document.documentElement.classList.contains("dark") ? "light" : "dark";
     localStorage.setItem(THEME_KEY, nextTheme);
     applyTheme(nextTheme);
+    window.__dialedRenderTraining?.();
   });
 
   exportBtn?.addEventListener("click", () => {
@@ -2313,6 +2314,8 @@ render();
 
 /* ---------------- Training / Lifting Tracker ---------------- */
 (function initTrainingTracker() {
+  const ACTIVE_WORKOUT_KEY = "dialed-active-workout-v1";
+
   if (!Array.isArray(data.workouts)) {
     data.workouts = [];
   }
@@ -2329,6 +2332,38 @@ render();
   const totalValueEl = document.querySelector("#training-total-value");
   const weeklyGoalInput = document.querySelector("#training-goal-input");
   const planListEl = document.querySelector("#training-plan-list");
+  const startFreestyleBtn = document.querySelector("#start-freestyle-button");
+
+  // Live Workout elements
+  const liveCard = document.querySelector("#live-workout-card");
+  const liveTitleEl = document.querySelector("#live-workout-title");
+  const liveEyebrowEl = document.querySelector("#live-workout-eyebrow");
+  const liveTimerEl = document.querySelector("#live-timer");
+  const livePauseBtn = document.querySelector("#live-pause-button");
+  const liveDiscardBtn = document.querySelector("#live-discard-button");
+  const liveBlockPanel = document.querySelector("#live-block-panel");
+  const liveBlockNameEl = document.querySelector("#live-block-name");
+  const liveBlockRemainingEl = document.querySelector("#live-block-remaining");
+  const liveBlockFillEl = document.querySelector("#live-block-fill");
+  const liveBlockStripEl = document.querySelector("#live-block-strip");
+  const liveExerciseListEl = document.querySelector("#live-exercise-list");
+  const liveAddExerciseBtn = document.querySelector("#live-add-exercise-button");
+  const liveNotesInput = document.querySelector("#live-notes");
+  const liveFinishBtn = document.querySelector("#live-finish-button");
+  const restButtons = document.querySelectorAll("[data-rest-seconds]");
+  const restStopBtn = document.querySelector("#rest-stop-button");
+  const restDisplayEl = document.querySelector("#rest-timer-display");
+
+  // Lift Progress elements
+  const liftSelectEl = document.querySelector("#lift-exercise-select");
+  const liftMetricButtons = document.querySelectorAll("[data-lift-metric]");
+  const liftSummaryEl = document.querySelector("#lift-progress-summary");
+  const liftCanvas = document.querySelector("#lift-progress-chart");
+  const liftChartContainer = document.querySelector("#lift-chart-container");
+
+  let activeLiftMetric = "weight";
+  let liveTickInterval = null;
+  let lastBlockIndex = -1;
 
   const WEEKLY_WORKOUT_PLAN = [
     {
@@ -2337,6 +2372,19 @@ render();
       title: "Upper Body Push + StairMaster",
       duration: 70,
       focus: "Push · Cardio",
+      blocks: [
+        { label: "Lift (Push)", minutes: 45 },
+        { label: "StairMaster", minutes: 20 },
+        { label: "Cooldown", minutes: 5 }
+      ],
+      exercises: [
+        { name: "Smith Machine Incline Bench Press", target: "4×8–10", sets: 4, reps: 10 },
+        { name: "Seated Dumbbell Shoulder Press", target: "3×10", sets: 3, reps: 10 },
+        { name: "Machine Chest Press", target: "3×10–12", sets: 3, reps: 12 },
+        { name: "Cable Lateral Raises", target: "3×12–15", sets: 3, reps: 15 },
+        { name: "Pec Deck Fly", target: "3×12", sets: 3, reps: 12 },
+        { name: "Cable Rope Tricep Pushdowns", target: "3×12–15", sets: 3, reps: 15 }
+      ],
       notes: [
         "Lift (45 min) — Planet Fitness:",
         "• Smith Machine Incline Bench Press: 4×8–10",
@@ -2356,6 +2404,13 @@ render();
       title: "StairMaster Intervals + Yoga",
       duration: 65,
       focus: "Cardio · Yoga",
+      blocks: [
+        { label: "Warmup", minutes: 5 },
+        { label: "StairMaster Intervals", minutes: 25 },
+        { label: "Cardio Cooldown", minutes: 5 },
+        { label: "Yoga Flow", minutes: 30 }
+      ],
+      exercises: [],
       notes: [
         "Cardio (35 min): StairMaster intervals",
         "• 5 min warmup (Level 4)",
@@ -2371,6 +2426,19 @@ render();
       title: "Upper Body Pull + StairMaster",
       duration: 70,
       focus: "Pull · Cardio",
+      blocks: [
+        { label: "Lift (Pull)", minutes: 45 },
+        { label: "StairMaster", minutes: 20 },
+        { label: "Cooldown", minutes: 5 }
+      ],
+      exercises: [
+        { name: "Wide-Grip Lat Pulldown", target: "4×8–10", sets: 4, reps: 10 },
+        { name: "Seated Cable Row (Neutral)", target: "3×10–12", sets: 3, reps: 12 },
+        { name: "Single-Arm Dumbbell Row", target: "3×10/side", sets: 3, reps: 10 },
+        { name: "Cable Face Pulls", target: "3×15", sets: 3, reps: 15 },
+        { name: "Reverse Pec Deck", target: "3×12–15", sets: 3, reps: 15 },
+        { name: "Dumbbell Alternating Bicep Curls", target: "3×10–12", sets: 3, reps: 12 }
+      ],
       notes: [
         "Lift (45 min) — Planet Fitness:",
         "• Wide-Grip Lat Pulldown: 4×8–10",
@@ -2390,6 +2458,15 @@ render();
       title: "StairMaster + Core + Yoga",
       duration: 65,
       focus: "Cardio · Yoga",
+      blocks: [
+        { label: "StairMaster", minutes: 30 },
+        { label: "Core", minutes: 10 },
+        { label: "Yoga Flow", minutes: 25 }
+      ],
+      exercises: [
+        { name: "Captain's Chair Knee Raises", target: "3×12", sets: 3, reps: 12 },
+        { name: "Cable Pallof Press", target: "2×12/side", sets: 2, reps: 12 }
+      ],
       notes: [
         "Cardio (30 min): StairMaster — steady climb (Level 5–6)",
         "",
@@ -2407,6 +2484,19 @@ render();
       title: "Legs + StairMaster",
       duration: 75,
       focus: "Legs · Cardio",
+      blocks: [
+        { label: "Lift (Legs)", minutes: 50 },
+        { label: "StairMaster", minutes: 20 },
+        { label: "Cooldown", minutes: 5 }
+      ],
+      exercises: [
+        { name: "Smith Machine Squat", target: "4×8–10", sets: 4, reps: 10 },
+        { name: "Leg Press", target: "3×10–12", sets: 3, reps: 12 },
+        { name: "Dumbbell Romanian Deadlift", target: "3×10", sets: 3, reps: 10 },
+        { name: "Leg Curl Machine", target: "3×12", sets: 3, reps: 12 },
+        { name: "Leg Extension Machine", target: "3×12–15", sets: 3, reps: 15 },
+        { name: "Calf Raises", target: "4×15", sets: 4, reps: 15 }
+      ],
       notes: [
         "Lift (50 min) — Planet Fitness:",
         "• Smith Machine Squat (or Goblet Squat): 4×8–10",
@@ -2426,6 +2516,19 @@ render();
       title: "Upper Push/Pull Supersets + StairMaster",
       duration: 70,
       focus: "Upper · Cardio",
+      blocks: [
+        { label: "Upper Supersets", minutes: 40 },
+        { label: "StairMaster", minutes: 25 },
+        { label: "Cooldown", minutes: 5 }
+      ],
+      exercises: [
+        { name: "Incline Dumbbell Press", target: "3×10–12", sets: 3, reps: 12 },
+        { name: "Seated Cable Row (Neutral)", target: "3×10–12", sets: 3, reps: 12 },
+        { name: "Cable Chest Fly", target: "3×12", sets: 3, reps: 12 },
+        { name: "Close-Grip Lat Pulldown", target: "3×12", sets: 3, reps: 12 },
+        { name: "Cable Lateral Raises", target: "3×15", sets: 3, reps: 15 },
+        { name: "Cable Face Pulls", target: "3×15", sets: 3, reps: 15 }
+      ],
       notes: [
         "Lift (40 min — alternating supersets):",
         "• Incline DB Press + Seated Cable Row: 3×10–12",
@@ -2443,6 +2546,11 @@ render();
       title: "Easy StairMaster + Restorative Yoga",
       duration: 60,
       focus: "Cardio · Yoga",
+      blocks: [
+        { label: "StairMaster", minutes: 25 },
+        { label: "Restorative Yoga", minutes: 35 }
+      ],
+      exercises: [],
       notes: [
         "Cardio (25 min): StairMaster — easy recovery pace (Level 4–5)",
         "",
@@ -2450,6 +2558,623 @@ render();
       ].join("\n")
     }
   ];
+
+  function loadActiveSession() {
+    try {
+      const raw = localStorage.getItem(ACTIVE_WORKOUT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  let activeSession = loadActiveSession();
+
+  function saveActiveSession() {
+    if (!activeSession) {
+      localStorage.removeItem(ACTIVE_WORKOUT_KEY);
+    } else {
+      localStorage.setItem(ACTIVE_WORKOUT_KEY, JSON.stringify(activeSession));
+    }
+  }
+
+  function formatTimer(totalSeconds) {
+    const secs = Math.max(0, Math.floor(totalSeconds));
+    const hrs = Math.floor(secs / 3600);
+    const mins = Math.floor((secs % 3600) / 60);
+    const rem = secs % 60;
+    const mm = String(mins).padStart(2, "0");
+    const ss = String(rem).padStart(2, "0");
+    return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+  }
+
+  function getElapsedSeconds(session) {
+    if (!session) return 0;
+    const baseMs = Number(session.elapsedBeforePauseMs || 0);
+    const runningMs = !session.paused && session.segmentStartMs
+      ? Math.max(0, Date.now() - session.segmentStartMs)
+      : 0;
+    return (baseMs + runningMs) / 1000;
+  }
+
+  function getExerciseHistoryMap() {
+    const map = new Map();
+    const workouts = Array.isArray(data.workouts) ? data.workouts : [];
+    const sortedAsc = [...workouts].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+    sortedAsc.forEach((workout) => {
+      if (!Array.isArray(workout.exercises)) return;
+      workout.exercises.forEach((ex) => {
+        const name = String(ex?.name || "").trim();
+        const weight = Number(ex?.weight);
+        if (!name || !Number.isFinite(weight) || weight <= 0) return;
+
+        const reps = Math.max(1, Number(ex?.reps || 1));
+        const sets = Math.max(1, Number(ex?.sets || 1));
+        const e1rm = reps === 1 ? weight : weight * (1 + reps / 30);
+        const volume = weight * reps * sets;
+
+        if (!map.has(name)) map.set(name, []);
+        map.get(name).push({
+          date: workout.date || todayKey(),
+          weight,
+          reps,
+          sets,
+          e1rm,
+          volume
+        });
+      });
+    });
+
+    return map;
+  }
+
+  function getLastLoggedExercise(name) {
+    const map = getExerciseHistoryMap();
+    const entries = map.get(String(name || "").trim());
+    if (!entries || !entries.length) return null;
+    return entries[entries.length - 1];
+  }
+
+  function startWorkoutSession(config) {
+    if (activeSession) {
+      const replace = window.confirm("You already have an active workout timer running. Replace it with this new workout?");
+      if (!replace) return;
+    }
+
+    const exercises = (config.exercises || []).map((ex) => {
+      const last = getLastLoggedExercise(ex.name);
+      return {
+        id: `ex-${makeId()}`,
+        name: ex.name,
+        target: ex.target || "",
+        weight: last ? String(last.weight) : "",
+        reps: ex.reps ? String(ex.reps) : (last ? String(last.reps) : ""),
+        sets: ex.sets ? String(ex.sets) : (last ? String(last.sets) : "3"),
+        done: false
+      };
+    });
+
+    activeSession = {
+      title: config.title || "Freestyle Workout",
+      date: config.date || todayKey(),
+      blocks: Array.isArray(config.blocks) && config.blocks.length
+        ? config.blocks
+        : [{ label: "Workout", minutes: 60 }],
+      exercises,
+      notes: "",
+      paused: false,
+      segmentStartMs: Date.now(),
+      elapsedBeforePauseMs: 0,
+      restEndMs: null
+    };
+
+    lastBlockIndex = 0;
+    saveActiveSession();
+    renderLiveSession();
+    liveCard?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function updateLiveTimerUI() {
+    if (!activeSession || !liveCard) return;
+
+    const elapsedSec = getElapsedSeconds(activeSession);
+    if (liveTimerEl) liveTimerEl.textContent = formatTimer(elapsedSec);
+    if (livePauseBtn) livePauseBtn.textContent = activeSession.paused ? "Resume" : "Pause";
+    if (liveEyebrowEl) {
+      liveEyebrowEl.textContent = activeSession.paused ? "Paused session" : "Active session";
+    }
+
+    // Block tracking
+    const blocks = activeSession.blocks || [];
+    let cursorSec = 0;
+    let currentIdx = Math.max(0, blocks.length - 1);
+    let blockStartSec = 0;
+    let blockDurSec = 0;
+
+    for (let i = 0; i < blocks.length; i += 1) {
+      const dur = Math.max(60, Number(blocks[i].minutes || 1) * 60);
+      if (elapsedSec < cursorSec + dur) {
+        currentIdx = i;
+        blockStartSec = cursorSec;
+        blockDurSec = dur;
+        break;
+      }
+      cursorSec += dur;
+      if (i === blocks.length - 1) {
+        currentIdx = i;
+        blockStartSec = cursorSec - dur;
+        blockDurSec = dur;
+      }
+    }
+
+    if (lastBlockIndex !== -1 && currentIdx > lastBlockIndex) {
+      try { navigator.vibrate?.([160, 80, 160]); } catch (_) {}
+      liveBlockPanel?.classList.add("block-alert");
+      window.setTimeout(() => liveBlockPanel?.classList.remove("block-alert"), 4000);
+    }
+    lastBlockIndex = currentIdx;
+
+    const activeBlock = blocks[currentIdx];
+    const intoBlockSec = Math.max(0, elapsedSec - blockStartSec);
+    const remainingSec = Math.max(0, blockDurSec - intoBlockSec);
+    const pct = blockDurSec > 0 ? clamp((intoBlockSec / blockDurSec) * 100, 0, 100) : 100;
+
+    if (liveBlockNameEl && activeBlock) {
+      liveBlockNameEl.textContent = `Block ${currentIdx + 1}/${blocks.length}: ${activeBlock.label}`;
+    }
+    if (liveBlockRemainingEl) {
+      liveBlockRemainingEl.textContent = remainingSec > 0
+        ? `${formatTimer(remainingSec)} left in block`
+        : "Block target reached — keep going!";
+    }
+    if (liveBlockFillEl) {
+      liveBlockFillEl.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    if (liveBlockStripEl) {
+      liveBlockStripEl.innerHTML = blocks.map((block, idx) => {
+        const cls = idx < currentIdx ? "is-complete" : (idx === currentIdx ? "is-current" : "");
+        return `<span class="live-block-chip ${cls}" role="listitem">${escapeHtml(block.label)} · ${block.minutes}m</span>`;
+      }).join("");
+    }
+
+    // Rest timer countdown
+    if (activeSession.restEndMs) {
+      const restLeft = Math.ceil((activeSession.restEndMs - Date.now()) / 1000);
+      if (restLeft > 0) {
+        if (restDisplayEl) restDisplayEl.textContent = formatTimer(restLeft);
+        if (restStopBtn) restStopBtn.hidden = false;
+      } else {
+        activeSession.restEndMs = null;
+        saveActiveSession();
+        if (restDisplayEl) restDisplayEl.textContent = "Go!";
+        if (restStopBtn) restStopBtn.hidden = true;
+        restButtons.forEach((b) => b.classList.remove("active"));
+        try { navigator.vibrate?.([200, 100, 200]); } catch (_) {}
+        window.setTimeout(() => {
+          if (restDisplayEl && restDisplayEl.textContent === "Go!") restDisplayEl.textContent = "";
+        }, 3500);
+      }
+    } else {
+      if (restStopBtn) restStopBtn.hidden = true;
+      if (restDisplayEl && restDisplayEl.textContent !== "Go!") restDisplayEl.textContent = "";
+    }
+  }
+
+  function renderLiveExercises() {
+    if (!liveExerciseListEl || !activeSession) return;
+    liveExerciseListEl.innerHTML = "";
+
+    if (!activeSession.exercises.length) {
+      liveExerciseListEl.innerHTML = `<p class="secondary-text" style="margin: 4px 0; font-size: 13px;">No lifts preloaded for this session. Tap "+ Add exercise" to track weights, or log cardio/yoga in session notes below.</p>`;
+      return;
+    }
+
+    activeSession.exercises.forEach((ex) => {
+      const last = getLastLoggedExercise(ex.name);
+      const row = document.createElement("div");
+      row.className = `live-exercise-row${ex.done ? " is-done" : ""}`;
+
+      const top = document.createElement("div");
+      top.className = "live-exercise-top";
+
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "live-exercise-name-wrap";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = Boolean(ex.done);
+      check.setAttribute("aria-label", `Mark ${ex.name || "exercise"} done`);
+      check.addEventListener("change", () => {
+        ex.done = check.checked;
+        row.classList.toggle("is-done", ex.done);
+        saveActiveSession();
+      });
+
+      const titleCol = document.createElement("div");
+      titleCol.style.flex = "1";
+      titleCol.style.minWidth = "0";
+
+      if (ex.custom) {
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.className = "live-exercise-name-input";
+        nameInput.value = ex.name;
+        nameInput.placeholder = "Exercise name";
+        nameInput.addEventListener("input", () => {
+          ex.name = nameInput.value;
+          saveActiveSession();
+        });
+        titleCol.appendChild(nameInput);
+      } else {
+        const titleSpan = document.createElement("div");
+        titleSpan.className = "live-exercise-title";
+        titleSpan.textContent = ex.name;
+        titleCol.appendChild(titleSpan);
+      }
+
+      const hintParts = [];
+      if (ex.target) hintParts.push(`Target: ${ex.target}`);
+      if (last) hintParts.push(`Last: ${last.weight} lb × ${last.reps} (${last.sets} sets)`);
+      if (hintParts.length) {
+        const hint = document.createElement("span");
+        hint.className = "live-exercise-hint";
+        hint.textContent = hintParts.join(" · ");
+        titleCol.appendChild(hint);
+      }
+
+      nameWrap.appendChild(check);
+      nameWrap.appendChild(titleCol);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "todo-delete";
+      removeBtn.textContent = "×";
+      removeBtn.title = "Remove exercise";
+      removeBtn.setAttribute("aria-label", `Remove ${ex.name || "exercise"}`);
+      removeBtn.addEventListener("click", () => {
+        activeSession.exercises = activeSession.exercises.filter((item) => item.id !== ex.id);
+        saveActiveSession();
+        renderLiveExercises();
+      });
+
+      top.appendChild(nameWrap);
+      top.appendChild(removeBtn);
+      row.appendChild(top);
+
+      const inputs = document.createElement("div");
+      inputs.className = "live-exercise-inputs";
+
+      const makeField = (labelText, key, placeholder, inputmode, step) => {
+        const lbl = document.createElement("label");
+        lbl.textContent = labelText;
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.inputMode = inputmode;
+        inp.min = "0";
+        inp.step = step;
+        inp.placeholder = placeholder;
+        inp.value = ex[key] ?? "";
+        inp.addEventListener("input", () => {
+          ex[key] = inp.value;
+          saveActiveSession();
+        });
+        lbl.appendChild(inp);
+        return lbl;
+      };
+
+      inputs.appendChild(makeField("Weight (lb)", "weight", last ? String(last.weight) : "0", "decimal", "0.5"));
+      inputs.appendChild(makeField("Reps", "reps", "10", "numeric", "1"));
+      inputs.appendChild(makeField("Sets", "sets", "3", "numeric", "1"));
+
+      row.appendChild(inputs);
+      liveExerciseListEl.appendChild(row);
+    });
+  }
+
+  function renderLiveSession() {
+    if (!liveCard) return;
+
+    if (!activeSession) {
+      liveCard.hidden = true;
+      if (liveTickInterval) {
+        window.clearInterval(liveTickInterval);
+        liveTickInterval = null;
+      }
+      return;
+    }
+
+    liveCard.hidden = false;
+    if (liveTitleEl) liveTitleEl.textContent = activeSession.title || "Workout";
+    if (liveNotesInput) liveNotesInput.value = activeSession.notes || "";
+
+    renderLiveExercises();
+    updateLiveTimerUI();
+
+    if (!liveTickInterval) {
+      liveTickInterval = window.setInterval(updateLiveTimerUI, 1000);
+    }
+  }
+
+  livePauseBtn?.addEventListener("click", () => {
+    if (!activeSession) return;
+    if (activeSession.paused) {
+      activeSession.paused = false;
+      activeSession.segmentStartMs = Date.now();
+    } else {
+      activeSession.elapsedBeforePauseMs = Math.round(getElapsedSeconds(activeSession) * 1000);
+      activeSession.paused = true;
+      activeSession.segmentStartMs = null;
+    }
+    saveActiveSession();
+    updateLiveTimerUI();
+  });
+
+  liveDiscardBtn?.addEventListener("click", () => {
+    if (!activeSession) return;
+    if (!window.confirm("Discard this active workout session and timer?")) return;
+    activeSession = null;
+    lastBlockIndex = -1;
+    saveActiveSession();
+    renderLiveSession();
+  });
+
+  liveAddExerciseBtn?.addEventListener("click", () => {
+    if (!activeSession) return;
+    activeSession.exercises.push({
+      id: `ex-${makeId()}`,
+      name: "",
+      target: "",
+      weight: "",
+      reps: "10",
+      sets: "3",
+      done: false,
+      custom: true
+    });
+    saveActiveSession();
+    renderLiveExercises();
+  });
+
+  liveNotesInput?.addEventListener("input", () => {
+    if (!activeSession) return;
+    activeSession.notes = liveNotesInput.value;
+    saveActiveSession();
+  });
+
+  restButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!activeSession) return;
+      const secs = Number(btn.dataset.restSeconds || 60);
+      activeSession.restEndMs = Date.now() + secs * 1000;
+      restButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      saveActiveSession();
+      updateLiveTimerUI();
+    });
+  });
+
+  restStopBtn?.addEventListener("click", () => {
+    if (!activeSession) return;
+    activeSession.restEndMs = null;
+    restButtons.forEach((b) => b.classList.remove("active"));
+    if (restDisplayEl) restDisplayEl.textContent = "";
+    saveActiveSession();
+    updateLiveTimerUI();
+  });
+
+  liveFinishBtn?.addEventListener("click", () => {
+    if (!activeSession) return;
+    const elapsedMin = Math.max(1, Math.round(getElapsedSeconds(activeSession) / 60));
+    const loggedExercises = (activeSession.exercises || [])
+      .map((ex) => ({
+        name: String(ex.name || "").trim(),
+        weight: ex.weight === "" ? 0 : Number(ex.weight),
+        reps: ex.reps === "" ? 0 : Number(ex.reps),
+        sets: ex.sets === "" ? 0 : Number(ex.sets)
+      }))
+      .filter((ex) => ex.name && ex.weight > 0);
+
+    data.workouts.push({
+      id: `w-${makeId()}`,
+      title: activeSession.title || "Workout",
+      date: activeSession.date || todayKey(),
+      duration: elapsedMin,
+      notes: (activeSession.notes || "").trim(),
+      exercises: loggedExercises
+    });
+
+    activeSession = null;
+    lastBlockIndex = -1;
+    saveActiveSession();
+    saveData();
+    renderLiveSession();
+    renderTraining();
+    renderScore();
+  });
+
+  startFreestyleBtn?.addEventListener("click", () => {
+    startWorkoutSession({
+      title: "Freestyle Workout",
+      date: todayKey(),
+      blocks: [
+        { label: "Warmup", minutes: 5 },
+        { label: "Lift", minutes: 40 },
+        { label: "StairMaster / Cardio", minutes: 20 },
+        { label: "Cooldown", minutes: 5 }
+      ],
+      exercises: []
+    });
+  });
+
+  /* --- Lift Progress Chart --- */
+  function renderLiftProgressChart() {
+    if (!liftSelectEl || !liftSummaryEl || !liftCanvas) return;
+
+    const historyMap = getExerciseHistoryMap();
+    const names = [...historyMap.keys()].sort((a, b) => {
+      const aLast = historyMap.get(a).slice(-1)[0]?.date || "";
+      const bLast = historyMap.get(b).slice(-1)[0]?.date || "";
+      return bLast.localeCompare(aLast) || a.localeCompare(b);
+    });
+
+    const prevSelection = liftSelectEl.value;
+    liftSelectEl.innerHTML = "";
+
+    if (!names.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "No lifts yet";
+      liftSelectEl.appendChild(opt);
+      liftSelectEl.disabled = true;
+      liftSummaryEl.innerHTML = `<p class="secondary-text" style="margin: 4px 0 8px;">Start a workout and enter weights to plot your PRs, estimated 1RM, and volume over time.</p>`;
+      if (liftChartContainer) liftChartContainer.hidden = true;
+      return;
+    }
+
+    liftSelectEl.disabled = false;
+    if (liftChartContainer) liftChartContainer.hidden = false;
+
+    names.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      liftSelectEl.appendChild(opt);
+    });
+
+    const selected = names.includes(prevSelection) ? prevSelection : names[0];
+    liftSelectEl.value = selected;
+
+    const rawEntries = historyMap.get(selected) || [];
+    const points = rawEntries.map((entry) => ({
+      date: entry.date,
+      value: activeLiftMetric === "e1rm"
+        ? entry.e1rm
+        : activeLiftMetric === "volume"
+          ? entry.volume
+          : entry.weight
+    }));
+
+    const values = points.map((p) => p.value);
+    const best = Math.max(...values);
+    const latest = values[values.length - 1];
+    const first = values[0];
+    const delta = latest - first;
+    const unit = "lb";
+    const fmt = (n) => activeLiftMetric === "volume"
+      ? `${Math.round(n).toLocaleString()} ${unit}`
+      : `${Math.round(n * 10) / 10} ${unit}`;
+
+    liftSummaryEl.innerHTML = `
+      <div class="lift-summary-grid">
+        <div class="clockin-stat"><strong>${fmt(best)}</strong><small>Best / PR</small></div>
+        <div class="clockin-stat"><strong>${fmt(latest)}</strong><small>Latest</small></div>
+        <div class="clockin-stat"><strong>${delta >= 0 ? "+" : ""}${fmt(delta)}</strong><small>Change</small></div>
+        <div class="clockin-stat"><strong>${points.length}</strong><small>Sessions</small></div>
+      </div>
+    `;
+
+    // Draw responsive Canvas chart
+    const isDark = document.documentElement.classList.contains("dark");
+    const width = Math.max(260, liftCanvas.clientWidth || 320);
+    const height = Math.max(190, liftCanvas.clientHeight || 220);
+    const dpr = window.devicePixelRatio || 1;
+    liftCanvas.width = Math.round(width * dpr);
+    liftCanvas.height = Math.round(height * dpr);
+
+    const ctx = liftCanvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const pad = { top: 20, right: 16, bottom: 32, left: 48 };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
+
+    const minRaw = Math.min(...values);
+    const maxRaw = Math.max(...values);
+    const span = Math.max(5, maxRaw - minRaw);
+    const yMin = Math.max(0, minRaw - span * 0.2);
+    const yMax = maxRaw + span * 0.2;
+
+    const xFor = (i) => points.length === 1
+      ? pad.left + plotW / 2
+      : pad.left + (i / (points.length - 1)) * plotW;
+    const yFor = (v) => pad.top + ((yMax - v) / (yMax - yMin)) * plotH;
+
+    // Gridlines & Y labels
+    ctx.strokeStyle = isDark ? "#2c2c2e" : "#e5e5ea";
+    ctx.fillStyle = isDark ? "#98989d" : "#6e6e73";
+    ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.lineWidth = 1;
+
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i += 1) {
+      const val = yMin + ((yMax - yMin) * i) / ticks;
+      const y = yFor(val);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(width - pad.right, y);
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(Math.round(val)), pad.left - 8, y);
+    }
+
+    // Dashed PR line
+    const prY = yFor(best);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = isDark ? "#4cd964" : "#34c759";
+    ctx.beginPath();
+    ctx.moveTo(pad.left, prY);
+    ctx.lineTo(width - pad.right, prY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Data line
+    ctx.strokeStyle = isDark ? "#5ea0ff" : "#3478f6";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    points.forEach((p, idx) => {
+      const x = xFor(idx);
+      const y = yFor(p.value);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Dots & X labels
+    points.forEach((p, idx) => {
+      const x = xFor(idx);
+      const y = yFor(p.value);
+      ctx.fillStyle = p.value === best
+        ? (isDark ? "#4cd964" : "#34c759")
+        : (isDark ? "#5ea0ff" : "#3478f6");
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (points.length <= 6 || idx === 0 || idx === points.length - 1 || idx === Math.floor(points.length / 2)) {
+        const parts = p.date.split("-");
+        const shortLabel = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : p.date;
+        ctx.fillStyle = isDark ? "#98989d" : "#6e6e73";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(shortLabel, x, height - pad.bottom + 8);
+      }
+    });
+  }
+
+  liftSelectEl?.addEventListener("change", renderLiftProgressChart);
+  liftMetricButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeLiftMetric = btn.dataset.liftMetric || "weight";
+      liftMetricButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      renderLiftProgressChart();
+    });
+  });
 
   function renderPlan(workoutDates) {
     if (!planListEl) return;
@@ -2491,7 +3216,7 @@ render();
       if (isToday) details.open = true;
 
       const summary = document.createElement("summary");
-      summary.textContent = "View exercises & notes";
+      summary.textContent = "View exercises & blocks";
       details.appendChild(summary);
 
       const pre = document.createElement("pre");
@@ -2501,12 +3226,18 @@ render();
       card.appendChild(details);
 
       const actions = document.createElement("div");
-      actions.className = "plan-actions";
+      actions.className = "plan-actions-3";
+
+      const startBtn = document.createElement("button");
+      startBtn.type = "button";
+      startBtn.className = "primary-button plan-start-btn";
+      startBtn.textContent = "Start workout";
+      startBtn.addEventListener("click", () => startWorkoutSession(session));
 
       const loadBtn = document.createElement("button");
       loadBtn.type = "button";
       loadBtn.className = "secondary-button";
-      loadBtn.textContent = "Load into form";
+      loadBtn.textContent = "Load form";
       loadBtn.addEventListener("click", () => {
         if (workoutTitleInput) workoutTitleInput.value = session.title;
         if (workoutDateInput) workoutDateInput.value = session.date;
@@ -2518,7 +3249,7 @@ render();
 
       const logBtn = document.createElement("button");
       logBtn.type = "button";
-      logBtn.className = done ? "secondary-button" : "primary-button";
+      logBtn.className = "secondary-button";
       logBtn.textContent = done ? "Logged ✓" : "Mark done";
       logBtn.disabled = done;
       logBtn.addEventListener("click", () => {
@@ -2528,13 +3259,15 @@ render();
           title: session.title,
           date: session.date,
           duration: session.duration,
-          notes: session.notes
+          notes: session.notes,
+          exercises: []
         });
         saveData();
         renderTraining();
         renderScore();
       });
 
+      actions.appendChild(startBtn);
       actions.appendChild(loadBtn);
       actions.appendChild(logBtn);
       card.appendChild(actions);
@@ -2597,9 +3330,11 @@ render();
       totalValueEl.textContent = String(stats.total);
     }
 
+    renderLiftProgressChart();
+
     if (!workoutListEl) return;
     if (sorted.length === 0) {
-      workoutListEl.innerHTML = `<article class="card empty-todo-list">No workouts logged yet. Add your first session on the left.</article>`;
+      workoutListEl.innerHTML = `<article class="card empty-todo-list">No workouts logged yet. Start one above or add a session on the left.</article>`;
       return;
     }
 
@@ -2641,6 +3376,19 @@ render();
       top.appendChild(delBtn);
       card.appendChild(top);
 
+      if (Array.isArray(w.exercises) && w.exercises.length) {
+        const pillsWrap = document.createElement("div");
+        pillsWrap.className = "workout-exercise-pills";
+        w.exercises.forEach((ex) => {
+          if (!ex?.name || !(Number(ex.weight) > 0)) return;
+          const pill = document.createElement("span");
+          pill.className = "workout-exercise-pill";
+          pill.textContent = `${ex.name}: ${ex.weight} lb · ${ex.sets || 1}×${ex.reps || 1}`;
+          pillsWrap.appendChild(pill);
+        });
+        if (pillsWrap.childNodes.length) card.appendChild(pillsWrap);
+      }
+
       if (w.notes) {
         const notesEl = document.createElement("p");
         notesEl.className = "secondary-text";
@@ -2667,7 +3415,8 @@ render();
       title,
       date,
       duration,
-      notes
+      notes,
+      exercises: []
     });
 
     saveData();
@@ -2677,7 +3426,14 @@ render();
     renderScore();
   });
 
+  window.addEventListener("resize", () => {
+    if (document.querySelector('[data-panel="training"]')?.classList.contains("active")) {
+      renderLiftProgressChart();
+    }
+  });
+
   window.__dialedRenderTraining = renderTraining;
+  renderLiveSession();
   renderTraining();
 })();
 

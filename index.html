@@ -34,6 +34,21 @@
 
   <main>
     <section class="tab-panel active" data-panel="home" aria-label="Home">
+      <div id="home-glance-strip" class="home-glance-strip" aria-label="Today at a glance">
+        <button type="button" class="glance-tile" data-jump-tab="tasks">
+          <small>Tasks due</small>
+          <strong id="glance-tasks">0</strong>
+        </button>
+        <button type="button" class="glance-tile" data-jump-tab="training">
+          <small>Today's workout</small>
+          <strong id="glance-training">—</strong>
+        </button>
+        <button type="button" class="glance-tile" data-jump-tab="spiritual">
+          <small>Bible in a Year</small>
+          <strong id="glance-bible">Day —</strong>
+        </button>
+      </div>
+
       <div class="section-heading">
         <h2>Morning Glory</h2>
         <a class="secondary-text" href="./morning_glory.html" target="_blank" rel="noopener noreferrer" style="font-size: 13px; text-decoration: none;">Open full issue ↗</a>
@@ -186,7 +201,7 @@
 
         <div id="book-summary" aria-live="polite"></div>
 
-        <div class="chart-container">
+        <div class="chart-container" id="book-chart-container">
           <canvas id="book-chart" aria-label="Reading progress graph" role="img"></canvas>
         </div>
       </article>
@@ -387,6 +402,32 @@
           </article>
 
           <article class="card">
+            <div class="section-heading">
+              <h3>StairMaster Cardio</h3>
+              <span id="cardio-week-badge" class="secondary-text">0 min this week</span>
+            </div>
+            <form id="cardio-form" class="workout-form">
+              <div class="cardio-form-grid">
+                <label>
+                  Date
+                  <input id="cardio-date" type="date" required>
+                </label>
+                <label>
+                  Level
+                  <input id="cardio-level" type="number" min="1" max="20" step="0.5" inputmode="decimal" placeholder="6" required>
+                </label>
+                <label>
+                  Minutes
+                  <input id="cardio-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" placeholder="20" required>
+                </label>
+              </div>
+              <button type="submit" class="primary-button">Log StairMaster</button>
+            </form>
+            <div id="cardio-summary" class="training-stats-grid"></div>
+            <div id="cardio-list" class="cardio-list"></div>
+          </article>
+
+          <article class="card">
             <h3>Log Workout</h3>
             <form id="workout-form" class="workout-form">
               <label>
@@ -415,7 +456,7 @@
         <div>
           <div class="section-heading">
             <h2>This Week's Plan</h2>
-            <span class="secondary-text" style="font-size: 13px;">Planet Fitness · Dec 28–Jan 3</span>
+            <span id="training-plan-range" class="secondary-text" style="font-size: 13px;">Planet Fitness · Recurring</span>
           </div>
           <div id="training-plan-list" class="goal-list"></div>
 
@@ -580,7 +621,13 @@
         <button id="sync-pull-button" class="secondary-button" type="button">Pull from cloud</button>
       </div>
 
-      <div class="dialog-buttons">
+      <div class="mobile-dialog-utilities" aria-label="Device tools">
+        <button id="mobile-theme-button" class="secondary-button" type="button">Dark mode</button>
+        <button id="mobile-export-button" class="secondary-button" type="button">Export JSON</button>
+        <button id="mobile-import-button" class="secondary-button" type="button">Import JSON</button>
+      </div>
+
+      <div class="sync-actions sync-footer-actions">
         <button id="sync-clear-button" class="secondary-button" type="button">Disconnect</button>
         <button id="close-sync-button" class="secondary-button" type="button">Close</button>
       </div>

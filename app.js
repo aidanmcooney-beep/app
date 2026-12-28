@@ -111,6 +111,7 @@ function createDefaultData() {
     },
     dailyLogs: {},
     workouts: [],
+    cardioLogs: [],
     updatedAt: null,
     settings: { screenTargetMinutes: 120, weeklyWorkoutGoal: 4 }
   };
@@ -160,6 +161,7 @@ function loadData() {
       bible,
       dailyLogs: parsed.dailyLogs || {},
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
+      cardioLogs: Array.isArray(parsed.cardioLogs) ? parsed.cardioLogs : [],
       updatedAt: parsed.updatedAt || null,
       settings: { ...defaults.settings, ...(parsed.settings || {}) }
     };
@@ -444,6 +446,12 @@ function drawLineChart(canvas, {
   const { context: ctx, width, height } = prepareCanvas(canvas);
   ctx.clearRect(0, 0, width, height);
 
+  const isDark = document.documentElement.classList.contains("dark");
+  const titleColor = isDark ? "#f2f2f7" : "#1c1c1e";
+  const legendTextColor = isDark ? "#d1d1d6" : "#4b4b50";
+  const axisTextColor = isDark ? "#98989d" : "#6e6e73";
+  const gridColor = isDark ? "#2c2c2e" : "#dedee3";
+
   const isChartNumber = (value) =>
     value !== null &&
     value !== undefined &&
@@ -457,10 +465,8 @@ function drawLineChart(canvas, {
   if (labels.length === 0 || allValues.length === 0) return;
 
   const colors = ["#78a9ff", "#3478f6", "#ff7a00", "#34c759"];
-  const padding = { top: 76, right: 20, bottom: 50, left: 58 };
-  const plotWidth = width - padding.left - padding.right;
-  const plotHeight = height - padding.top - padding.bottom;
 
+  // Pre-compute value range & left padding so Y-axis title never overlaps tick labels.
   let minimum = Math.min(...allValues);
   let maximum = Math.max(...allValues);
   const rawRange = Math.max(maximum - minimum, 1);
@@ -468,14 +474,48 @@ function drawLineChart(canvas, {
   minimum -= margin;
   maximum += margin;
 
+  ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+  const sampleLabels = [0, 1, 2, 3, 4].map((step) =>
+    valueFormatter(maximum - ((maximum - minimum) * step) / 4)
+  );
+  const maxLabelW = Math.max(...sampleLabels.map((lbl) => ctx.measureText(lbl).width));
+  const leftPad = Math.max(60, Math.ceil(maxLabelW + 34));
+
+  // Pre-wrap legend onto multiple rows so it never clips on 390px mobile screens.
+  ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+  const legendRows = [];
+  let currentRow = [];
+  let rowW = 0;
+  const maxLegendW = Math.max(180, width - 28);
+  datasets.forEach((dataset, index) => {
+    const itemW = 24 + ctx.measureText(dataset.label).width + 16;
+    if (currentRow.length > 0 && rowW + itemW > maxLegendW) {
+      legendRows.push(currentRow);
+      currentRow = [];
+      rowW = 0;
+    }
+    currentRow.push({ dataset, index, itemW });
+    rowW += itemW;
+  });
+  if (currentRow.length) legendRows.push(currentRow);
+
+  const legendStartY = 44;
+  const legendRowH = 18;
+  const padding = {
+    top: legendStartY + legendRows.length * legendRowH + 14,
+    right: 20,
+    bottom: 50,
+    left: leftPad
+  };
+  const plotWidth = width - padding.left - padding.right;
+  const plotHeight = height - padding.top - padding.bottom;
+
   const xForIndex = (index) =>
     padding.left + (labels.length === 1 ? plotWidth / 2 : (index / (labels.length - 1)) * plotWidth);
 
   const yForValue = (value) =>
     padding.top + ((maximum - value) / (maximum - minimum)) * plotHeight;
 
-  // Optional vertical background regions, used by the Bible Timeline chart.
-  // They are drawn inside the plot area before grid lines and data lines.
   if (verticalBands.length > 0 && labels.length > 0) {
     const dayWidth = labels.length > 1
       ? plotWidth / (labels.length - 1)
@@ -483,15 +523,12 @@ function drawLineChart(canvas, {
 
     verticalBands.forEach((band) => {
       if (!Number.isFinite(band.startIndex) || !Number.isFinite(band.endIndex)) return;
-
       const startIndex = clamp(band.startIndex, 0, labels.length - 1);
       const endIndex = clamp(band.endIndex, 0, labels.length - 1);
       if (endIndex < startIndex) return;
 
-      let left = xForIndex(startIndex) - dayWidth / 2;
-      let right = xForIndex(endIndex) + dayWidth / 2;
-      left = Math.max(padding.left, left);
-      right = Math.min(width - padding.right, right);
+      let left = Math.max(padding.left, xForIndex(startIndex) - dayWidth / 2);
+      let right = Math.min(width - padding.right, xForIndex(endIndex) + dayWidth / 2);
       if (right <= left) return;
 
       ctx.save();
@@ -500,85 +537,89 @@ function drawLineChart(canvas, {
       ctx.fillRect(left, padding.top, right - left, plotHeight);
       ctx.restore();
 
-      // Label periods only when the visible band is wide enough to stay readable.
       if (band.label && right - left >= 42) {
         ctx.save();
-        ctx.fillStyle = band.textColor || "#1c1c1e";
+        ctx.fillStyle = band.textColor || titleColor;
         ctx.globalAlpha = 0.78;
         ctx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        ctx.fillText(
-          band.label,
-          left + (right - left) / 2,
-          padding.top + 7,
-          Math.max(36, right - left - 8)
-        );
+        ctx.fillText(band.label, left + (right - left) / 2, padding.top + 7, Math.max(36, right - left - 8));
         ctx.restore();
       }
     });
   }
 
+  // Title
   ctx.font = "600 16px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillStyle = "#1c1c1e";
+  ctx.fillStyle = titleColor;
   ctx.textAlign = "center";
   ctx.fillText(title, width / 2, 24);
 
-  // Legend
+  // Wrapped centered legend
   ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
-  let legendX = padding.left;
-  datasets.forEach((dataset, index) => {
-    const color = dataset.color || colors[index % colors.length];
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 2;
-    ctx.setLineDash(dataset.dash || []);
-    ctx.beginPath();
-    ctx.moveTo(legendX, 45);
-    ctx.lineTo(legendX + 18, 45);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if ((dataset.pointRadius ?? 0) > 0) {
+  legendRows.forEach((row, rIdx) => {
+    const totalRowW = row.reduce((sum, item) => sum + item.itemW, 0) - 16;
+    let legendX = Math.max(14, (width - totalRowW) / 2);
+    const y = legendStartY + rIdx * legendRowH;
+    row.forEach(({ dataset, index, itemW }) => {
+      const color = dataset.color || colors[index % colors.length];
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dataset.dash || []);
       ctx.beginPath();
-      ctx.arc(legendX + 9, 45, Math.min(dataset.pointRadius, 3), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#4b4b50";
-    ctx.textAlign = "left";
-    ctx.fillText(dataset.label, legendX + 24, 49);
-    legendX += 24 + ctx.measureText(dataset.label).width + 18;
+      ctx.moveTo(legendX, y);
+      ctx.lineTo(legendX + 18, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if ((dataset.pointRadius ?? 0) > 0) {
+        ctx.beginPath();
+        ctx.arc(legendX + 9, y, Math.min(dataset.pointRadius, 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = legendTextColor;
+      ctx.textAlign = "left";
+      ctx.fillText(dataset.label, legendX + 24, y + 4);
+      legendX += itemW;
+    });
   });
 
-  // Grid and y labels
+  // Grid & deduplicated Y labels
   ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+  const seenYLabels = new Set();
   for (let step = 0; step <= 4; step += 1) {
     const value = maximum - ((maximum - minimum) * step) / 4;
+    const label = valueFormatter(value);
     const y = padding.top + (plotHeight * step) / 4;
-    ctx.strokeStyle = "#dedee3";
+    ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padding.left, y);
     ctx.lineTo(width - padding.right, y);
     ctx.stroke();
-    ctx.fillStyle = "#6e6e73";
-    ctx.textAlign = "right";
-    ctx.fillText(valueFormatter(value), padding.left - 8, y + 4);
+    if (!seenYLabels.has(label)) {
+      seenYLabels.add(label);
+      ctx.fillStyle = axisTextColor;
+      ctx.textAlign = "right";
+      ctx.fillText(label, padding.left - 8, y + 4);
+    }
   }
 
   // X labels
   const tickCount = Math.min(5, labels.length);
   for (let tick = 0; tick < tickCount; tick += 1) {
     const index = Math.round((tick / Math.max(tickCount - 1, 1)) * (labels.length - 1));
-    ctx.fillStyle = "#6e6e73";
+    ctx.fillStyle = axisTextColor;
     ctx.textAlign = "center";
     ctx.fillText(formatChartDate(labels[index]), xForIndex(index), height - 22);
   }
 
-  // Y-axis title
+  // Y-axis title positioned cleanly away from tick labels
   ctx.save();
-  ctx.translate(16, padding.top + plotHeight / 2);
+  ctx.translate(13, padding.top + plotHeight / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = "#6e6e73";
+  ctx.fillStyle = axisTextColor;
   ctx.textAlign = "center";
   ctx.fillText(yTitle, 0, 0);
   ctx.restore();
@@ -1385,11 +1426,14 @@ function renderBook() {
   document.querySelector("#book-start-date").value = book.startDate || todayKey();
   document.querySelector("#book-deadline").value = book.deadline || endOfCurrentMonthKey();
 
+  const bookChartContainer = document.querySelector("#book-chart-container");
   if (!book.title || !Number(book.totalPages) || !book.startDate || !book.deadline) {
     container.innerHTML = `<p class="secondary-text">Add your book, current page, start date, and finish date.</p>`;
+    if (bookChartContainer) bookChartContainer.hidden = true;
     clearChart("#book-chart");
     return;
   }
+  if (bookChartContainer) bookChartContainer.hidden = false;
 
   const startPage = Number(book.startPage) || 0;
   const currentPage = Number(book.currentPage) || 0;
@@ -1599,6 +1643,12 @@ function drawBibleChart(canvas, dateKeys, bible) {
   ctx.clearRect(0, 0, width, height);
   if (!dateKeys.length) return;
 
+  const isDark = document.documentElement.classList.contains("dark");
+  const titleColor = isDark ? "#f2f2f7" : "#1c1c1e";
+  const axisColor = isDark ? "#98989d" : "#6e6e73";
+  const gridColor = isDark ? "rgba(152,152,157,.24)" : "rgba(110,110,115,.22)";
+  const todayLineColor = isDark ? "rgba(242,242,247,.55)" : "rgba(28,28,30,.55)";
+
   const padding = { top: 64, right: 18, bottom: 52, left: 54 };
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
@@ -1622,7 +1672,7 @@ function drawBibleChart(canvas, dateKeys, bible) {
 
     if (right - left > 48) {
       ctx.save();
-      ctx.fillStyle = band.fullLabel === "Divided Kingdom" ? "#ffffff" : "#1c1c1e";
+      ctx.fillStyle = (band.fullLabel === "Divided Kingdom" || isDark) ? "#f2f2f7" : "#1c1c1e";
       ctx.globalAlpha = 0.86;
       ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.textAlign = "center";
@@ -1633,17 +1683,17 @@ function drawBibleChart(canvas, dateKeys, bible) {
   });
 
   // Fixed podcast-day axis: 0 to 365.
-  const yTicks = [0, 50, 100, 150, 200, 250, 300, 350, 365];
+  const yTicks = [0, 50, 100, 150, 200, 250, 300, 365];
   ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
   yTicks.forEach((tick) => {
     const y = yForValue(tick);
-    ctx.strokeStyle = tick === 365 ? "rgba(52,199,89,.55)" : "rgba(110,110,115,.22)";
+    ctx.strokeStyle = tick === 365 ? "rgba(52,199,89,.6)" : gridColor;
     ctx.lineWidth = tick === 365 ? 1.5 : 1;
     ctx.beginPath();
     ctx.moveTo(padding.left, y);
     ctx.lineTo(width - padding.right, y);
     ctx.stroke();
-    ctx.fillStyle = "#6e6e73";
+    ctx.fillStyle = axisColor;
     ctx.textAlign = "right";
     ctx.fillText(String(tick), padding.left - 8, y + 4);
   });
@@ -1652,7 +1702,7 @@ function drawBibleChart(canvas, dateKeys, bible) {
   const tickCount = Math.min(bibleChartView.mode === "full" ? 7 : 6, dateKeys.length);
   for (let tick = 0; tick < tickCount; tick += 1) {
     const index = Math.round((tick / Math.max(tickCount - 1, 1)) * (dateKeys.length - 1));
-    ctx.fillStyle = "#6e6e73";
+    ctx.fillStyle = axisColor;
     ctx.textAlign = "center";
     ctx.fillText(formatChartDate(dateKeys[index]), xForIndex(index), height - 24);
   }
@@ -1667,7 +1717,7 @@ function drawBibleChart(canvas, dateKeys, bible) {
   ctx.fillText("Podcast day", 0, 0);
   ctx.restore();
 
-  ctx.fillStyle = "#1c1c1e";
+  ctx.fillStyle = titleColor;
   ctx.font = "700 15px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("Bible in a Year schedule", padding.left, 24);
@@ -1714,7 +1764,7 @@ function drawBibleChart(canvas, dateKeys, bible) {
   const todayIndex = dateKeys.indexOf(todayKey());
   if (todayIndex >= 0) {
     const x = xForIndex(todayIndex);
-    ctx.strokeStyle = "rgba(28,28,30,.55)";
+    ctx.strokeStyle = todayLineColor;
     ctx.lineWidth = 1.25;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
@@ -1722,7 +1772,7 @@ function drawBibleChart(canvas, dateKeys, bible) {
     ctx.lineTo(x, padding.top + plotHeight);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#1c1c1e";
+    ctx.fillStyle = titleColor;
     ctx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("Today", x, padding.top + plotHeight + 18);
@@ -2159,6 +2209,7 @@ function getProductivityScore() {
 }
 
 function renderScore() {
+  window.__dialedRenderHomeGlance?.();
   const score = getProductivityScore();
   document.querySelector("#score-value").textContent = score.total;
   document.querySelector("#review-score").textContent = score.total;
@@ -2211,6 +2262,8 @@ function render() {
   renderBible();
   renderScreenTime();
   window.__dialedRenderTraining?.();
+  window.__dialedRenderCardio?.();
+  window.__dialedRenderHomeGlance?.();
   renderScore();
   const activeTab = document.querySelector(".tab-button.active")?.dataset.tab || "home";
   if (pageTitle) {
@@ -2267,12 +2320,33 @@ render();
   const savedTheme = localStorage.getItem(THEME_KEY) || "light";
   applyTheme(savedTheme);
 
-  themeBtn?.addEventListener("click", () => {
+  const mobileThemeBtn = document.querySelector("#mobile-theme-button");
+  const mobileExportBtn = document.querySelector("#mobile-export-button");
+  const mobileImportBtn = document.querySelector("#mobile-import-button");
+
+  function syncMobileThemeLabel() {
+    if (mobileThemeBtn) {
+      mobileThemeBtn.textContent = document.documentElement.classList.contains("dark") ? "Light mode" : "Dark mode";
+    }
+  }
+  syncMobileThemeLabel();
+
+  function toggleTheme() {
     const nextTheme = document.documentElement.classList.contains("dark") ? "light" : "dark";
     localStorage.setItem(THEME_KEY, nextTheme);
     applyTheme(nextTheme);
+    syncMobileThemeLabel();
+    renderWorkClockInChart();
+    renderWeightChart();
+    renderBookChart();
+    renderBibleChart();
     window.__dialedRenderTraining?.();
-  });
+  }
+
+  themeBtn?.addEventListener("click", toggleTheme);
+  mobileThemeBtn?.addEventListener("click", toggleTheme);
+  mobileExportBtn?.addEventListener("click", () => exportBtn?.click());
+  mobileImportBtn?.addEventListener("click", () => importBtn?.click());
 
   exportBtn?.addEventListener("click", () => {
     const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(data, null, 2);
@@ -2367,8 +2441,8 @@ render();
 
   const WEEKLY_WORKOUT_PLAN = [
     {
-      date: "2026-12-28",
-      dayLabel: "Mon, Dec 28",
+      dayIndex: 0,
+      shortDay: "Mon",
       title: "Upper Body Push + StairMaster",
       duration: 70,
       focus: "Push · Cardio",
@@ -2399,8 +2473,8 @@ render();
       ].join("\n")
     },
     {
-      date: "2026-12-29",
-      dayLabel: "Tue, Dec 29",
+      dayIndex: 1,
+      shortDay: "Tue",
       title: "StairMaster Intervals + Yoga",
       duration: 65,
       focus: "Cardio · Yoga",
@@ -2421,8 +2495,8 @@ render();
       ].join("\n")
     },
     {
-      date: "2026-12-30",
-      dayLabel: "Wed, Dec 30",
+      dayIndex: 2,
+      shortDay: "Wed",
       title: "Upper Body Pull + StairMaster",
       duration: 70,
       focus: "Pull · Cardio",
@@ -2453,8 +2527,8 @@ render();
       ].join("\n")
     },
     {
-      date: "2026-12-31",
-      dayLabel: "Thu, Dec 31",
+      dayIndex: 3,
+      shortDay: "Thu",
       title: "StairMaster + Core + Yoga",
       duration: 65,
       focus: "Cardio · Yoga",
@@ -2479,8 +2553,8 @@ render();
       ].join("\n")
     },
     {
-      date: "2027-01-01",
-      dayLabel: "Fri, Jan 1",
+      dayIndex: 4,
+      shortDay: "Fri",
       title: "Legs + StairMaster",
       duration: 75,
       focus: "Legs · Cardio",
@@ -2511,8 +2585,8 @@ render();
       ].join("\n")
     },
     {
-      date: "2027-01-02",
-      dayLabel: "Sat, Jan 2",
+      dayIndex: 5,
+      shortDay: "Sat",
       title: "Upper Push/Pull Supersets + StairMaster",
       duration: 70,
       focus: "Upper · Cardio",
@@ -2541,8 +2615,8 @@ render();
       ].join("\n")
     },
     {
-      date: "2027-01-03",
-      dayLabel: "Sun, Jan 3",
+      dayIndex: 6,
+      shortDay: "Sun",
       title: "Easy StairMaster + Restorative Yoga",
       duration: 60,
       focus: "Cardio · Yoga",
@@ -3347,12 +3421,36 @@ render();
     });
   });
 
+  function getCurrentWeekPlan() {
+    const monday = getMondayDateFromDate(new Date());
+    return WEEKLY_WORKOUT_PLAN.map((item) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + item.dayIndex);
+      const dateStr = dateKeyFromDate(d);
+      const dayLabel = new Intl.DateTimeFormat(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric"
+      }).format(d);
+      return { ...item, date: dateStr, dayLabel };
+    });
+  }
+
   function renderPlan(workoutDates) {
     if (!planListEl) return;
     const todayStr = todayKey();
+    const weekPlan = getCurrentWeekPlan();
+    const rangeEl = document.querySelector("#training-plan-range");
+    if (rangeEl && weekPlan.length === 7) {
+      const fmtShort = (key) => {
+        const dt = parseDateKey(key);
+        return dt ? new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(dt) : key;
+      };
+      rangeEl.textContent = `Planet Fitness · ${fmtShort(weekPlan[0].date)}–${fmtShort(weekPlan[6].date)}`;
+    }
     planListEl.innerHTML = "";
 
-    WEEKLY_WORKOUT_PLAN.forEach((session) => {
+    weekPlan.forEach((session) => {
       const done = workoutDates.has(session.date);
       const isToday = session.date === todayStr;
 
@@ -3604,6 +3702,7 @@ render();
     }
   });
 
+  window.__dialedGetCurrentWeekPlan = getCurrentWeekPlan;
   window.__dialedRenderTraining = renderTraining;
   renderLiveSession();
   renderTraining();
@@ -3613,6 +3712,8 @@ render();
 (function initMorningGloryFrame() {
   const frame = document.querySelector("#morning-glory-frame");
   if (!frame) return;
+
+  let mgResizeObserver = null;
 
   function resizeFrame() {
     try {
@@ -3628,29 +3729,44 @@ render();
         doc.body.style.zoom = String(frameWidth / contentWidth);
       }
 
+      // Reset height first so shrinking viewport back to desktop doesn't keep stale mobile height.
+      frame.style.height = "0px";
       const height = Math.max(doc.body.scrollHeight, doc.documentElement?.scrollHeight || 0);
       if (height > 200) {
         frame.style.height = `${height + 24}px`;
+      } else {
+        frame.style.height = "700px";
       }
     } catch (_) {
       // Ignore cross-origin errors if any
     }
   }
 
-  frame.addEventListener("load", () => {
+  function bindFrameObservers() {
     resizeFrame();
     try {
       const doc = frame.contentDocument || frame.contentWindow?.document;
-      doc?.querySelectorAll("img").forEach((img) => {
+      if (!doc?.body) return;
+      doc.querySelectorAll("img").forEach((img) => {
         if (!img.complete) {
           img.addEventListener("load", resizeFrame, { once: true });
           img.addEventListener("error", resizeFrame, { once: true });
         }
       });
+      if ("ResizeObserver" in window) {
+        mgResizeObserver?.disconnect();
+        mgResizeObserver = new ResizeObserver(() => resizeFrame());
+        mgResizeObserver.observe(doc.body);
+      }
     } catch (_) {}
-    window.setTimeout(resizeFrame, 300);
-  });
+    window.setTimeout(resizeFrame, 250);
+    window.setTimeout(resizeFrame, 900);
+  }
 
+  frame.addEventListener("load", bindFrameObservers);
+  if (frame.contentDocument?.readyState === "complete") {
+    bindFrameObservers();
+  }
   window.addEventListener("resize", resizeFrame);
   window.__dialedResizeMorningGlory = resizeFrame;
 })();
@@ -3893,4 +4009,136 @@ render();
     if (document.visibilityState === "visible") maybeAutoPull(false);
   });
   window.addEventListener("focus", () => maybeAutoPull(false));
+})();
+
+
+/* ---------------- StairMaster Cardio Tracker ---------------- */
+(function initCardioTracker() {
+  if (!Array.isArray(data.cardioLogs)) data.cardioLogs = [];
+
+  const form = document.querySelector("#cardio-form");
+  const dateInput = document.querySelector("#cardio-date");
+  const levelInput = document.querySelector("#cardio-level");
+  const minutesInput = document.querySelector("#cardio-minutes");
+  const badgeEl = document.querySelector("#cardio-week-badge");
+  const summaryEl = document.querySelector("#cardio-summary");
+  const listEl = document.querySelector("#cardio-list");
+
+  if (dateInput && !dateInput.value) dateInput.value = todayKey();
+
+  function renderCardio() {
+    if (!summaryEl || !listEl) return;
+    const logs = Array.isArray(data.cardioLogs) ? data.cardioLogs : [];
+    const monday = getMondayDateFromDate(new Date());
+    const mondayKey = dateKeyFromDate(monday);
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    const sundayKey = dateKeyFromDate(sunday);
+
+    const weekLogs = logs.filter((c) => c.date >= mondayKey && c.date <= sundayKey);
+    const weekMin = weekLogs.reduce((sum, c) => sum + Number(c.minutes || 0), 0);
+    const avgLvl = logs.length
+      ? logs.reduce((sum, c) => sum + Number(c.level || 0), 0) / logs.length
+      : 0;
+    const bestMin = logs.length ? Math.max(...logs.map((c) => Number(c.minutes || 0))) : 0;
+
+    if (badgeEl) badgeEl.textContent = `${weekMin} min this week`;
+
+    summaryEl.innerHTML = `
+      <div class="clockin-stat"><strong>${weekMin}m</strong><small>This week</small></div>
+      <div class="clockin-stat"><strong>${avgLvl ? avgLvl.toFixed(1) : "—"}</strong><small>Avg level</small></div>
+      <div class="clockin-stat"><strong>${bestMin ? bestMin + "m" : "—"}</strong><small>Best climb</small></div>
+    `;
+
+    const recent = [...logs].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
+    listEl.innerHTML = "";
+    recent.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "cardio-row";
+      const label = document.createElement("span");
+      const dtLabel = /^\d{4}-\d{2}-\d{2}$/.test(entry.date || "") ? formatLongDate(entry.date) : entry.date;
+      label.innerHTML = `<strong>Lvl ${escapeHtml(entry.level)}</strong> · ${escapeHtml(entry.minutes)} min <span class="secondary-text">(${escapeHtml(dtLabel)})</span>`;
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "live-set-remove";
+      delBtn.textContent = "×";
+      delBtn.title = "Delete cardio entry";
+      delBtn.addEventListener("click", () => {
+        data.cardioLogs = data.cardioLogs.filter((item) => item.id !== entry.id);
+        saveData();
+        renderCardio();
+      });
+      row.appendChild(label);
+      row.appendChild(delBtn);
+      listEl.appendChild(row);
+    });
+  }
+
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const date = dateInput?.value || todayKey();
+    const level = Number(levelInput?.value);
+    const minutes = Number(minutesInput?.value);
+    if (!Number.isFinite(level) || level <= 0 || !Number.isFinite(minutes) || minutes <= 0) return;
+
+    data.cardioLogs.push({
+      id: `c-${makeId()}`,
+      date,
+      level,
+      minutes
+    });
+    saveData();
+    form.reset();
+    if (dateInput) dateInput.value = todayKey();
+    renderCardio();
+  });
+
+  window.__dialedRenderCardio = renderCardio;
+  renderCardio();
+})();
+
+/* ---------------- Home Glance Strip ---------------- */
+(function initHomeGlanceStrip() {
+  const tasksEl = document.querySelector("#glance-tasks");
+  const trainingEl = document.querySelector("#glance-training");
+  const bibleEl = document.querySelector("#glance-bible");
+
+  document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.jumpTab;
+      document.querySelector(`.tab-button[data-tab="${target}"]`)?.click();
+    });
+  });
+
+  function renderHomeGlance() {
+    if (tasksEl) {
+      const today = todayKey();
+      const dueCount = (Array.isArray(data.goals) ? data.goals : []).filter(
+        (g) => g.category !== "school" && !g.completed && g.deadline <= today
+      ).length;
+      tasksEl.textContent = dueCount === 0 ? "All clear ✓" : `${dueCount} due`;
+    }
+
+    if (trainingEl) {
+      const today = todayKey();
+      const doneToday = (Array.isArray(data.workouts) ? data.workouts : []).some((w) => w.date === today);
+      const plan = window.__dialedGetCurrentWeekPlan?.() || [];
+      const todayPlan = plan.find((p) => p.date === today);
+      if (doneToday) {
+        trainingEl.textContent = "Logged ✓";
+      } else if (todayPlan) {
+        trainingEl.textContent = `${todayPlan.focus} · ${todayPlan.duration}m`;
+      } else {
+        trainingEl.textContent = "Open";
+      }
+    }
+
+    if (bibleEl) {
+      const day = data.bible?.currentDay;
+      bibleEl.textContent = day ? `Day ${day} / 365` : "Track";
+    }
+  }
+
+  window.__dialedRenderHomeGlance = renderHomeGlance;
+  renderHomeGlance();
 })();

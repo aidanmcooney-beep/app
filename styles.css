@@ -1817,3 +1817,133 @@ html.dark .lift-metric-button.active {
   color: #ffffff;
   background: #3478f6;
 }
+
+/* ---------------- Per-Set Logger Styles ---------------- */
+.live-set-header,
+.live-set-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.85fr) 34px 28px;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-set-header {
+  margin-top: 6px;
+  padding: 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6e6e73;
+}
+
+.live-set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.live-set-row {
+  padding: 5px 4px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.live-set-row.is-done {
+  background: rgba(52, 199, 89, 0.14);
+}
+
+.live-set-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #55555a;
+  text-align: center;
+}
+
+.live-set-row input[type="number"] {
+  width: 100%;
+  padding: 6px 7px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid #d7d7dc;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.live-set-check {
+  width: 20px;
+  height: 20px;
+  margin: 0 auto;
+  cursor: pointer;
+}
+
+.live-set-remove {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: #8e8e93;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.live-set-remove:hover {
+  color: #ff3b30;
+  background: rgba(255, 59, 48, 0.12);
+}
+
+.live-add-set-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3478f6;
+  background: rgba(52, 120, 246, 0.1);
+  border: 0;
+  border-radius: 8px;
+}
+
+.lift-last-sets {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #6e6e73;
+  line-height: 1.4;
+}
+
+.lift-legend-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #6e6e73;
+  text-align: center;
+}
+
+html.dark .live-set-header,
+html.dark .lift-last-sets,
+html.dark .lift-legend-note {
+  color: #98989d;
+}
+
+html.dark .live-set-row {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html.dark .live-set-row.is-done {
+  background: rgba(52, 199, 89, 0.2);
+}
+
+html.dark .live-set-badge {
+  color: #d1d1d6;
+}
+
+html.dark .live-set-row input[type="number"] {
+  color: #f2f2f7;
+  background: #1c1c1e;
+  border-color: #3a3a3c;
+}
+
+html.dark .live-add-set-btn {
+  color: #7ab3ff;
+  background: rgba(94, 160, 255, 0.16);
+}

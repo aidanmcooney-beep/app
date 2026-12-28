@@ -2599,6 +2599,32 @@ render();
     return (baseMs + runningMs) / 1000;
   }
 
+  function normalizeSetsDetail(ex) {
+    if (Array.isArray(ex?.setsDetail) && ex.setsDetail.length) {
+      return ex.setsDetail
+        .map((s) => ({
+          weight: Number(s?.weight || 0),
+          reps: Math.max(1, Number(s?.reps || 1))
+        }))
+        .filter((s) => Number.isFinite(s.weight) && s.weight > 0);
+    }
+    const weight = Number(ex?.weight || 0);
+    if (!Number.isFinite(weight) || weight <= 0) return [];
+    const reps = Math.max(1, Number(ex?.reps || 1));
+    const sets = Math.max(1, Number(ex?.sets || 1));
+    return Array.from({ length: sets }, () => ({ weight, reps }));
+  }
+
+  function formatSetsSummary(setsDetail) {
+    if (!Array.isArray(setsDetail) || !setsDetail.length) return "";
+    const first = setsDetail[0];
+    const allSame = setsDetail.every((s) => s.weight === first.weight && s.reps === first.reps);
+    if (allSame) {
+      return `${first.weight} lb · ${setsDetail.length}×${first.reps}`;
+    }
+    return setsDetail.map((s) => `${s.weight}×${s.reps}`).join(", ") + " lb";
+  }
+
   function getExerciseHistoryMap() {
     const map = new Map();
     const workouts = Array.isArray(data.workouts) ? data.workouts : [];
@@ -2608,22 +2634,27 @@ render();
       if (!Array.isArray(workout.exercises)) return;
       workout.exercises.forEach((ex) => {
         const name = String(ex?.name || "").trim();
-        const weight = Number(ex?.weight);
-        if (!name || !Number.isFinite(weight) || weight <= 0) return;
+        const setsDetail = normalizeSetsDetail(ex);
+        if (!name || !setsDetail.length) return;
 
-        const reps = Math.max(1, Number(ex?.reps || 1));
-        const sets = Math.max(1, Number(ex?.sets || 1));
-        const e1rm = reps === 1 ? weight : weight * (1 + reps / 30);
-        const volume = weight * reps * sets;
+        const weights = setsDetail.map((s) => s.weight);
+        const topWeight = Math.max(...weights);
+        const totalReps = setsDetail.reduce((sum, s) => sum + s.reps, 0);
+        const volume = setsDetail.reduce((sum, s) => sum + s.weight * s.reps, 0);
+        const avgWeight = totalReps > 0 ? volume / totalReps : topWeight;
+        const bestE1rm = Math.max(
+          ...setsDetail.map((s) => (s.reps === 1 ? s.weight : s.weight * (1 + s.reps / 30)))
+        );
 
         if (!map.has(name)) map.set(name, []);
         map.get(name).push({
           date: workout.date || todayKey(),
-          weight,
-          reps,
-          sets,
-          e1rm,
-          volume
+          setsDetail,
+          weight: topWeight,
+          avgWeight,
+          e1rm: bestE1rm,
+          volume,
+          setCount: setsDetail.length
         });
       });
     });
@@ -2638,6 +2669,19 @@ render();
     return entries[entries.length - 1];
   }
 
+  function ensureExerciseSets(ex) {
+    if (Array.isArray(ex.setRows) && ex.setRows.length) return ex.setRows;
+    const count = Math.max(1, Number(ex.sets || 3));
+    const defaultReps = ex.reps ? String(ex.reps) : "10";
+    const defaultWeight = ex.weight ? String(ex.weight) : "";
+    ex.setRows = Array.from({ length: count }, () => ({
+      weight: defaultWeight,
+      reps: defaultReps,
+      done: Boolean(ex.done)
+    }));
+    return ex.setRows;
+  }
+
   function startWorkoutSession(config) {
     if (activeSession) {
       const replace = window.confirm("You already have an active workout timer running. Replace it with this new workout?");
@@ -2646,14 +2690,21 @@ render();
 
     const exercises = (config.exercises || []).map((ex) => {
       const last = getLastLoggedExercise(ex.name);
+      const count = Math.max(1, Number(ex.sets || last?.setCount || 3));
+      const setRows = Array.from({ length: count }, (_, idx) => {
+        const lastSet = last?.setsDetail?.[idx] || last?.setsDetail?.[last.setsDetail.length - 1];
+        return {
+          weight: lastSet ? String(lastSet.weight) : "",
+          reps: ex.reps ? String(ex.reps) : (lastSet ? String(lastSet.reps) : "10"),
+          done: false
+        };
+      });
+
       return {
         id: `ex-${makeId()}`,
         name: ex.name,
         target: ex.target || "",
-        weight: last ? String(last.weight) : "",
-        reps: ex.reps ? String(ex.reps) : (last ? String(last.reps) : ""),
-        sets: ex.sets ? String(ex.sets) : (last ? String(last.sets) : "3"),
-        done: false
+        setRows
       };
     });
 
@@ -2769,30 +2820,20 @@ render();
     liveExerciseListEl.innerHTML = "";
 
     if (!activeSession.exercises.length) {
-      liveExerciseListEl.innerHTML = `<p class="secondary-text" style="margin: 4px 0; font-size: 13px;">No lifts preloaded for this session. Tap "+ Add exercise" to track weights, or log cardio/yoga in session notes below.</p>`;
+      liveExerciseListEl.innerHTML = `<p class="secondary-text" style="margin: 4px 0; font-size: 13px;">No lifts preloaded for this session. Tap "+ Add exercise" to track per-set weights, or log cardio/yoga in session notes below.</p>`;
       return;
     }
 
     activeSession.exercises.forEach((ex) => {
+      const setRows = ensureExerciseSets(ex);
       const last = getLastLoggedExercise(ex.name);
+      const allDone = setRows.length > 0 && setRows.every((s) => s.done);
+
       const row = document.createElement("div");
-      row.className = `live-exercise-row${ex.done ? " is-done" : ""}`;
+      row.className = `live-exercise-row${allDone ? " is-done" : ""}`;
 
       const top = document.createElement("div");
       top.className = "live-exercise-top";
-
-      const nameWrap = document.createElement("div");
-      nameWrap.className = "live-exercise-name-wrap";
-
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.checked = Boolean(ex.done);
-      check.setAttribute("aria-label", `Mark ${ex.name || "exercise"} done`);
-      check.addEventListener("change", () => {
-        ex.done = check.checked;
-        row.classList.toggle("is-done", ex.done);
-        saveActiveSession();
-      });
 
       const titleCol = document.createElement("div");
       titleCol.style.flex = "1";
@@ -2818,16 +2859,13 @@ render();
 
       const hintParts = [];
       if (ex.target) hintParts.push(`Target: ${ex.target}`);
-      if (last) hintParts.push(`Last: ${last.weight} lb × ${last.reps} (${last.sets} sets)`);
+      if (last) hintParts.push(`Last: ${formatSetsSummary(last.setsDetail)}`);
       if (hintParts.length) {
         const hint = document.createElement("span");
         hint.className = "live-exercise-hint";
         hint.textContent = hintParts.join(" · ");
         titleCol.appendChild(hint);
       }
-
-      nameWrap.appendChild(check);
-      nameWrap.appendChild(titleCol);
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
@@ -2841,36 +2879,107 @@ render();
         renderLiveExercises();
       });
 
-      top.appendChild(nameWrap);
+      top.appendChild(titleCol);
       top.appendChild(removeBtn);
       row.appendChild(top);
 
-      const inputs = document.createElement("div");
-      inputs.className = "live-exercise-inputs";
+      // Column headers
+      const header = document.createElement("div");
+      header.className = "live-set-header";
+      header.innerHTML = `<span style="text-align:center;">Set</span><span>Weight (lb)</span><span>Reps</span><span style="text-align:center;">Done</span><span></span>`;
+      row.appendChild(header);
 
-      const makeField = (labelText, key, placeholder, inputmode, step) => {
-        const lbl = document.createElement("label");
-        lbl.textContent = labelText;
-        const inp = document.createElement("input");
-        inp.type = "number";
-        inp.inputMode = inputmode;
-        inp.min = "0";
-        inp.step = step;
-        inp.placeholder = placeholder;
-        inp.value = ex[key] ?? "";
-        inp.addEventListener("input", () => {
-          ex[key] = inp.value;
+      const list = document.createElement("div");
+      list.className = "live-set-list";
+
+      setRows.forEach((setItem, idx) => {
+        const setRow = document.createElement("div");
+        setRow.className = `live-set-row${setItem.done ? " is-done" : ""}`;
+
+        const badge = document.createElement("span");
+        badge.className = "live-set-badge";
+        badge.textContent = `#${idx + 1}`;
+
+        const lastSet = last?.setsDetail?.[idx] || last?.setsDetail?.[last.setsDetail.length - 1];
+
+        const weightInput = document.createElement("input");
+        weightInput.type = "number";
+        weightInput.inputMode = "decimal";
+        weightInput.min = "0";
+        weightInput.step = "0.5";
+        weightInput.placeholder = lastSet ? String(lastSet.weight) : "lb";
+        weightInput.value = setItem.weight ?? "";
+        weightInput.setAttribute("aria-label", `${ex.name || "Exercise"} set ${idx + 1} weight`);
+        weightInput.addEventListener("input", () => {
+          setItem.weight = weightInput.value;
           saveActiveSession();
         });
-        lbl.appendChild(inp);
-        return lbl;
-      };
 
-      inputs.appendChild(makeField("Weight (lb)", "weight", last ? String(last.weight) : "0", "decimal", "0.5"));
-      inputs.appendChild(makeField("Reps", "reps", "10", "numeric", "1"));
-      inputs.appendChild(makeField("Sets", "sets", "3", "numeric", "1"));
+        const repsInput = document.createElement("input");
+        repsInput.type = "number";
+        repsInput.inputMode = "numeric";
+        repsInput.min = "1";
+        repsInput.step = "1";
+        repsInput.placeholder = lastSet ? String(lastSet.reps) : "reps";
+        repsInput.value = setItem.reps ?? "";
+        repsInput.setAttribute("aria-label", `${ex.name || "Exercise"} set ${idx + 1} reps`);
+        repsInput.addEventListener("input", () => {
+          setItem.reps = repsInput.value;
+          saveActiveSession();
+        });
 
-      row.appendChild(inputs);
+        const doneCheck = document.createElement("input");
+        doneCheck.type = "checkbox";
+        doneCheck.className = "live-set-check";
+        doneCheck.checked = Boolean(setItem.done);
+        doneCheck.setAttribute("aria-label", `Mark set ${idx + 1} done`);
+        doneCheck.addEventListener("change", () => {
+          setItem.done = doneCheck.checked;
+          setRow.classList.toggle("is-done", setItem.done);
+          row.classList.toggle("is-done", setRows.every((s) => s.done));
+          saveActiveSession();
+        });
+
+        const delSetBtn = document.createElement("button");
+        delSetBtn.type = "button";
+        delSetBtn.className = "live-set-remove";
+        delSetBtn.textContent = "×";
+        delSetBtn.title = "Remove set";
+        delSetBtn.setAttribute("aria-label", `Remove set ${idx + 1}`);
+        delSetBtn.disabled = setRows.length <= 1;
+        delSetBtn.addEventListener("click", () => {
+          if (setRows.length <= 1) return;
+          setRows.splice(idx, 1);
+          saveActiveSession();
+          renderLiveExercises();
+        });
+
+        setRow.appendChild(badge);
+        setRow.appendChild(weightInput);
+        setRow.appendChild(repsInput);
+        setRow.appendChild(doneCheck);
+        setRow.appendChild(delSetBtn);
+        list.appendChild(setRow);
+      });
+
+      row.appendChild(list);
+
+      const addSetBtn = document.createElement("button");
+      addSetBtn.type = "button";
+      addSetBtn.className = "live-add-set-btn";
+      addSetBtn.textContent = "+ Add set";
+      addSetBtn.addEventListener("click", () => {
+        const prev = setRows[setRows.length - 1] || { weight: "", reps: "10" };
+        setRows.push({
+          weight: prev.weight ?? "",
+          reps: prev.reps ?? "10",
+          done: false
+        });
+        saveActiveSession();
+        renderLiveExercises();
+      });
+      row.appendChild(addSetBtn);
+
       liveExerciseListEl.appendChild(row);
     });
   }
@@ -2928,11 +3037,12 @@ render();
       id: `ex-${makeId()}`,
       name: "",
       target: "",
-      weight: "",
-      reps: "10",
-      sets: "3",
-      done: false,
-      custom: true
+      custom: true,
+      setRows: [
+        { weight: "", reps: "10", done: false },
+        { weight: "", reps: "10", done: false },
+        { weight: "", reps: "10", done: false }
+      ]
     });
     saveActiveSession();
     renderLiveExercises();
@@ -2968,13 +3078,25 @@ render();
     if (!activeSession) return;
     const elapsedMin = Math.max(1, Math.round(getElapsedSeconds(activeSession) / 60));
     const loggedExercises = (activeSession.exercises || [])
-      .map((ex) => ({
-        name: String(ex.name || "").trim(),
-        weight: ex.weight === "" ? 0 : Number(ex.weight),
-        reps: ex.reps === "" ? 0 : Number(ex.reps),
-        sets: ex.sets === "" ? 0 : Number(ex.sets)
-      }))
-      .filter((ex) => ex.name && ex.weight > 0);
+      .map((ex) => {
+        const setsDetail = ensureExerciseSets(ex)
+          .map((s) => ({
+            weight: s.weight === "" ? 0 : Number(s.weight),
+            reps: s.reps === "" ? 0 : Number(s.reps)
+          }))
+          .filter((s) => Number.isFinite(s.weight) && s.weight > 0 && Number.isFinite(s.reps) && s.reps > 0);
+
+        if (!setsDetail.length) return null;
+        const topSet = setsDetail.reduce((best, s) => (s.weight > best.weight ? s : best), setsDetail[0]);
+        return {
+          name: String(ex.name || "").trim(),
+          setsDetail,
+          weight: topSet.weight,
+          reps: topSet.reps,
+          sets: setsDetail.length
+        };
+      })
+      .filter((ex) => ex && ex.name);
 
     data.workouts.push({
       id: `w-${makeId()}`,
@@ -3008,7 +3130,7 @@ render();
     });
   });
 
-  /* --- Lift Progress Chart --- */
+  /* --- Lift Progress Chart (Multi-Set Smart Plotting) --- */
   function renderLiftProgressChart() {
     if (!liftSelectEl || !liftSummaryEl || !liftCanvas) return;
 
@@ -3028,7 +3150,7 @@ render();
       opt.textContent = "No lifts yet";
       liftSelectEl.appendChild(opt);
       liftSelectEl.disabled = true;
-      liftSummaryEl.innerHTML = `<p class="secondary-text" style="margin: 4px 0 8px;">Start a workout and enter weights to plot your PRs, estimated 1RM, and volume over time.</p>`;
+      liftSummaryEl.innerHTML = `<p class="secondary-text" style="margin: 4px 0 8px;">Start a workout and log your per-set weights to plot top set, rep-weighted avg, estimated 1RM, and volume over time.</p>`;
       if (liftChartContainer) liftChartContainer.hidden = true;
       return;
     }
@@ -3047,24 +3169,43 @@ render();
     liftSelectEl.value = selected;
 
     const rawEntries = historyMap.get(selected) || [];
+    const showSetDots = activeLiftMetric === "weight" || activeLiftMetric === "avg";
+
     const points = rawEntries.map((entry) => ({
       date: entry.date,
-      value: activeLiftMetric === "e1rm"
-        ? entry.e1rm
-        : activeLiftMetric === "volume"
-          ? entry.volume
-          : entry.weight
+      setsDetail: entry.setsDetail,
+      value: activeLiftMetric === "avg"
+        ? entry.avgWeight
+        : activeLiftMetric === "e1rm"
+          ? entry.e1rm
+          : activeLiftMetric === "volume"
+            ? entry.volume
+            : entry.weight
     }));
 
-    const values = points.map((p) => p.value);
-    const best = Math.max(...values);
-    const latest = values[values.length - 1];
-    const first = values[0];
+    const lineValues = points.map((p) => p.value);
+    const allYValues = [...lineValues];
+    if (showSetDots) {
+      points.forEach((p) => {
+        p.setsDetail.forEach((s) => allYValues.push(s.weight));
+      });
+    }
+
+    const best = Math.max(...lineValues);
+    const latest = lineValues[lineValues.length - 1];
+    const first = lineValues[0];
     const delta = latest - first;
-    const unit = "lb";
+    const latestEntry = rawEntries[rawEntries.length - 1];
     const fmt = (n) => activeLiftMetric === "volume"
-      ? `${Math.round(n).toLocaleString()} ${unit}`
-      : `${Math.round(n * 10) / 10} ${unit}`;
+      ? `${Math.round(n).toLocaleString()} lb`
+      : `${Math.round(n * 10) / 10} lb`;
+
+    const lastSetsLine = latestEntry
+      ? `<p class="lift-last-sets">Latest sets: <strong>${escapeHtml(formatSetsSummary(latestEntry.setsDetail))}</strong></p>`
+      : "";
+    const legendLine = showSetDots
+      ? `<p class="lift-legend-note">Blue line: session ${activeLiftMetric === "avg" ? "rep-weighted avg" : "top set"} · Faint dots: individual sets · Green dash: PR</p>`
+      : `<p class="lift-legend-note">Blue line: session ${activeLiftMetric === "e1rm" ? "best single-set Est. 1RM" : "total volume (Σ weight × reps)"} · Green dash: PR</p>`;
 
     liftSummaryEl.innerHTML = `
       <div class="lift-summary-grid">
@@ -3073,7 +3214,17 @@ render();
         <div class="clockin-stat"><strong>${delta >= 0 ? "+" : ""}${fmt(delta)}</strong><small>Change</small></div>
         <div class="clockin-stat"><strong>${points.length}</strong><small>Sessions</small></div>
       </div>
+      ${lastSetsLine}
     `;
+
+    // Render/update legend note right below chart container
+    let noteEl = document.querySelector("#lift-legend-note");
+    if (!noteEl && liftChartContainer?.parentElement) {
+      noteEl = document.createElement("div");
+      noteEl.id = "lift-legend-note";
+      liftChartContainer.insertAdjacentElement("afterend", noteEl);
+    }
+    if (noteEl) noteEl.innerHTML = legendLine;
 
     // Draw responsive Canvas chart
     const isDark = document.documentElement.classList.contains("dark");
@@ -3092,8 +3243,8 @@ render();
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
 
-    const minRaw = Math.min(...values);
-    const maxRaw = Math.max(...values);
+    const minRaw = Math.min(...allYValues);
+    const maxRaw = Math.max(...allYValues);
     const span = Math.max(5, maxRaw - minRaw);
     const yMin = Math.max(0, minRaw - span * 0.2);
     const yMax = maxRaw + span * 0.2;
@@ -3133,7 +3284,34 @@ render();
     ctx.stroke();
     ctx.restore();
 
-    // Data line
+    // Vertical range bars + individual set dots (spread per session!)
+    if (showSetDots) {
+      points.forEach((p, idx) => {
+        const x = xFor(idx);
+        const setWeights = p.setsDetail.map((s) => s.weight);
+        const minSet = Math.min(...setWeights);
+        const maxSet = Math.max(...setWeights);
+
+        if (maxSet > minSet) {
+          ctx.strokeStyle = isDark ? "rgba(94,160,255,0.28)" : "rgba(52,120,246,0.24)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, yFor(minSet));
+          ctx.lineTo(x, yFor(maxSet));
+          ctx.stroke();
+        }
+
+        setWeights.forEach((sw, sIdx) => {
+          const jitter = setWeights.length > 1 ? ((sIdx - (setWeights.length - 1) / 2) * 3) : 0;
+          ctx.fillStyle = isDark ? "rgba(152,190,255,0.48)" : "rgba(52,120,246,0.34)";
+          ctx.beginPath();
+          ctx.arc(x + jitter, yFor(sw), 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+    }
+
+    // Session summary line
     ctx.strokeStyle = isDark ? "#5ea0ff" : "#3478f6";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -3145,7 +3323,7 @@ render();
     });
     ctx.stroke();
 
-    // Dots & X labels
+    // Session dots & X labels
     points.forEach((p, idx) => {
       const x = xFor(idx);
       const y = yFor(p.value);
@@ -3380,10 +3558,11 @@ render();
         const pillsWrap = document.createElement("div");
         pillsWrap.className = "workout-exercise-pills";
         w.exercises.forEach((ex) => {
-          if (!ex?.name || !(Number(ex.weight) > 0)) return;
+          const setsDetail = normalizeSetsDetail(ex);
+          if (!ex?.name || !setsDetail.length) return;
           const pill = document.createElement("span");
           pill.className = "workout-exercise-pill";
-          pill.textContent = `${ex.name}: ${ex.weight} lb · ${ex.sets || 1}×${ex.reps || 1}`;
+          pill.textContent = `${ex.name}: ${formatSetsSummary(setsDetail)}`;
           pillsWrap.appendChild(pill);
         });
         if (pillsWrap.childNodes.length) card.appendChild(pillsWrap);

@@ -11,7 +11,7 @@
 >
 
 <title>
-    Morning Glory — Dec 28, 2026
+    Morning Glory — Dec 29, 2026
 </title>
 
 <style>
@@ -358,6 +358,25 @@ body.sunday-edition .feature-edition-heading {
     padding-top: 4px;
 }
 
+.cal-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.cal-dot {
+    display: inline-block;
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+}
+
 .school-five-grid {
     display: grid;
 
@@ -391,6 +410,11 @@ body.sunday-edition .feature-edition-heading {
             255,
             .35
         );
+}
+
+.school-day-card.is-today {
+    border-top-color: var(--accent);
+    background: var(--wash);
 }
 
 .school-day-card header {
@@ -846,11 +870,226 @@ body.sunday-edition .feature-edition-heading {
 .feature-header {
     text-align: center;
 
-    max-width: 7.1in;
+    max-width: 7.2in;
 
     margin:
-        1px auto
-        10px;
+        2px auto
+        11px;
+
+    padding-bottom: 8px;
+
+    border-bottom: 1px solid var(--rule);
+}
+
+/* ==========================================================
+   TECH TUESDAY — AI & FRONTIER TECH TICKER
+   ========================================================== */
+
+.feature-ticker-band {
+    margin: 0 0 8px;
+    padding: 5px 8px 6px;
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    border-top: 2.5px solid var(--ink);
+}
+
+.ft-kicker {
+    font: 900 6.6px/1 var(--sans);
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+}
+
+.ft-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.ft-item {
+    border-left: 1px solid var(--rule);
+    padding-left: 8px;
+    min-width: 0;
+}
+
+.ft-item:first-child {
+    border-left: none;
+    padding-left: 0;
+}
+
+.ft-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 7.8pt;
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--ink);
+}
+
+.ft-source {
+    font: 700 5.8px/1.2 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--soft);
+    margin-top: 2px;
+}
+
+.feature-article.has-ticker .feature-body {
+    max-height: 6.45in;
+    overflow: hidden;
+}
+
+/* ==========================================================
+   FRIDAYS WITH FRADD — WEEKEND PREVIEW BAND
+   ========================================================== */
+
+.feature-article.has-weekend-preview {
+    display: flex;
+    flex-direction: column;
+}
+
+.feature-article.has-weekend-preview .feature-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.feature-article.has-weekend-preview .feature-body {
+    font-size: 10.6px;
+    line-height: 1.40;
+    max-height: 6.85in;
+    column-fill: balance;
+    overflow: hidden;
+}
+
+.weekend-preview-band {
+    margin-top: auto;
+    padding: 6px 9px 7px;
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    border-top: 2.5px solid var(--ink);
+    flex-shrink: 0;
+}
+
+.wp-kicker {
+    font: 900 6.8px/1 var(--sans);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+}
+
+.wp-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.wp-subhead {
+    font: 800 5.9px/1 var(--sans);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: 4px;
+}
+
+.wp-weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+.wp-weather-tile {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    padding: 4px 6px;
+}
+
+.wp-day {
+    font: 900 6.6px/1 var(--sans);
+    color: var(--ink);
+    margin-bottom: 2px;
+}
+
+.wp-day span {
+    font-weight: 600;
+    color: var(--soft);
+    margin-left: 2px;
+}
+
+.wp-temps {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font: 800 8.5px/1.1 var(--sans);
+    font-variant-numeric: tabular-nums;
+}
+
+.wp-icon {
+    flex: 0 0 auto;
+}
+
+.wp-low {
+    font-weight: 600;
+    color: var(--soft);
+    font-size: 7.5px;
+}
+
+.wp-cond {
+    font: 600 6px/1.2 var(--sans);
+    color: var(--soft);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wp-events {
+    border-left: 1px solid var(--rule);
+    padding-left: 12px;
+}
+
+.wp-event {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font: 600 7.2px/1.3 var(--sans);
+    padding: 2px 0;
+    border-bottom: 1px dotted var(--rule);
+}
+
+.wp-event:last-child {
+    border-bottom: none;
+}
+
+.wp-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    transform: translateY(-1px);
+}
+
+.wp-ev-when {
+    font-weight: 800;
+    color: var(--soft);
+    font-size: 6.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.wp-ev-title {
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wp-empty {
+    font: italic 7.5px/1.3 Georgia, serif;
+    color: var(--soft);
+    padding-top: 2px;
 }
 
 .feature-header h1 {
@@ -1120,89 +1359,333 @@ body.sunday-edition .feature-edition-heading {
     color: var(--soft);
 }
 
+/* ==========================================================
+   MONDAY MORNING MATCHUP
+   ========================================================== */
+
 .sports-page-header {
-    margin-bottom: 8px;
-    padding-bottom: 7px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
 }
 
 .sports-page-body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 6px;
+    gap: 10px;
+    margin-top: 2px;
 }
 
-.sports-primary {
-    border-top: 2.5px solid var(--ink);
-    border-bottom: 1px solid var(--rule);
-    padding: 8px 0 10px;
+/* 4-Tile Scoreboard & Records Ribbon */
+.sports-ribbon {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.sports-ribbon-tile {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--ink);
+    background: var(--wash);
+    padding: 6px 8px 6px;
+    min-width: 0;
+}
+
+.sports-ribbon-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+}
+
+.sports-ribbon-logo {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+.sports-ribbon-team {
+    font: 900 7.2px/1 var(--sans);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.sports-ribbon-rec {
+    margin-left: auto;
+    font: 700 7px/1 var(--sans);
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sports-ribbon-last {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 9.2pt;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sports-ribbon-next {
+    font: 700 6.8px/1.25 var(--sans);
+    color: var(--ink);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sports-ribbon-meta {
+    font: 600 6.3px/1.2 var(--sans);
+    color: var(--soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Main 2-Column Editorial Grid */
+.sports-main-grid {
+    display: grid;
+    grid-template-columns: 1.58fr 1fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.sports-main-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sports-main-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sports-kicker-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.sports-card-logo {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    flex: 0 0 auto;
 }
 
 .sports-primary h2,
 .sports-secondary h2,
-.sports-guardians-strip h2 {
-    font: 900 8px/1 var(--sans);
-    letter-spacing: 1.2px;
+.sports-guardians-card h2 {
+    font: 900 7.6px/1 var(--sans);
+    letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--accent);
-    margin: 0 0 5px;
+    margin: 0;
+}
+
+.sports-kicker-meta {
+    margin-left: auto;
+    font: 700 6.8px/1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.sports-primary {
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 0 8px;
+}
+
+.sports-story-headline {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13.5pt;
+    line-height: 1.08;
+    margin: 2px 0 4px;
+}
+
+.sports-secondary-headline {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10.6pt;
+    line-height: 1.1;
+    margin: 2px 0 4px;
+}
+
+.sports-score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
 }
 
 .sports-primary-score,
 .sports-secondary-score {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
 }
 
 .sports-primary-score {
-    font-size: 17pt;
+    font-size: 14pt;
     line-height: 1.1;
-    margin-bottom: 2px;
 }
 
 .sports-secondary-score {
-    font-size: 13pt;
+    font-size: 11.2pt;
     line-height: 1.1;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
 }
 
 .sports-primary-meta,
 .sports-next small,
-.sports-standing,
+.sports-next-meta,
 .sports-injuries {
     color: var(--soft);
-    font: 700 7.2px/1.3 var(--sans);
+    font: 700 6.6px/1.3 var(--sans);
     text-transform: uppercase;
-    letter-spacing: .4px;
+    letter-spacing: 0.35px;
+}
+
+/* Linescore & Stat Leaders */
+.sports-stats-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin: 5px 0 6px;
+    padding: 5px 7px;
+    background: var(--wash);
+    border: 1px solid var(--rule);
+}
+
+.sports-linescore {
+    border-collapse: collapse;
+    font: 600 7px/1.25 var(--sans);
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+}
+
+.sports-linescore th,
+.sports-linescore td {
+    padding: 1.5px 4px;
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+}
+
+.sports-linescore tr:last-child td {
+    border-bottom: none;
+}
+
+.sports-linescore th {
+    font-weight: 800;
+    color: var(--soft);
+    font-size: 6.2px;
+}
+
+.sports-linescore .ls-team {
+    text-align: left;
+    font-weight: 800;
+    padding-left: 0;
+    padding-right: 6px;
+}
+
+.sports-linescore .ls-total {
+    font-weight: 900;
+    border-left: 1px solid var(--rule);
+    padding-left: 6px;
+}
+
+.sports-linescore tr.is-ours td {
+    color: var(--ink);
+    font-weight: 800;
+}
+
+.sports-leaders {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.sports-secondary .sports-leaders {
+    margin: 4px 0 5px;
+    padding: 4px 6px;
+    background: var(--wash);
+    border: 1px solid var(--rule);
+}
+
+.sports-leader-item {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font: 600 6.8px/1.25 var(--sans);
+    font-variant-numeric: tabular-nums;
+}
+
+.sports-leader-label {
+    font-weight: 900;
+    font-size: 6px;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    min-width: 26px;
+}
+
+.sports-leader-name {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.sports-leader-val {
+    color: var(--soft);
+    margin-left: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .sports-recap {
-    font-size: 9.6pt;
-    line-height: 1.34;
-    margin: 6px 0;
+    font-size: 8.8pt;
+    line-height: 1.32;
+    margin: 5px 0;
 }
 
 .sports-secondary-brief {
-    margin-top: 7px;
-    padding-top: 6px;
+    margin-top: 6px;
+    padding-top: 5px;
     border-top: 1px dotted var(--rule);
 }
 
 .sports-secondary-brief h4 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 10.5pt;
+    font-size: 9.8pt;
     line-height: 1.12;
-    margin: 0 0 3px;
+    margin: 0 0 2px;
 }
 
 .sports-secondary-brief p {
-    font-size: 9pt;
-    line-height: 1.3;
+    font-size: 8.4pt;
+    line-height: 1.28;
     margin: 0;
 }
 
 .sports-injuries {
-    margin-top: 6px;
+    margin-top: 5px;
     color: var(--ink);
 }
 
@@ -1210,15 +1693,16 @@ body.sunday-edition .feature-edition-heading {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 14px;
-    margin-top: 7px;
-    padding-top: 5px;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 4px;
     border-top: 1px dotted var(--rule);
 }
 
 .sports-next {
-    margin-top: 5px;
-    font-size: 8.8pt;
+    margin-top: 4px;
+    font-size: 7.8pt;
+    line-height: 1.25;
 }
 
 .sports-meta-bar .sports-next {
@@ -1233,105 +1717,162 @@ body.sunday-edition .feature-edition-heading {
 .sports-secondary-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 12px;
 }
 
 .sports-secondary {
-    border-top: 1.5px solid var(--ink);
-    padding-top: 8px;
+    border-top: 3px solid var(--ink);
+    padding-top: 6px;
+    min-width: 0;
 }
 
 .sports-secondary p {
-    font-size: 9pt;
-    line-height: 1.32;
-    margin: 5px 0;
-}
-
-.sports-guardians-strip {
-    border-top: 1px solid var(--rule);
-    padding-top: 7px;
-}
-
-.sports-guardians-strip p {
-    margin: 3px 0 0;
-    font-size: 8.8pt;
+    font-size: 8.3pt;
     line-height: 1.3;
+    margin: 4px 0;
 }
 
-.sports-story-headline {
+/* Right Rail: Mini Standings & Guardians Card */
+.sports-standings-card {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--ink);
+    padding: 6px 8px 7px;
+}
+
+.sports-standings-card h3 {
+    font: 900 7.2px/1 var(--sans);
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 5px;
+}
+
+.sports-standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 600 7px/1.25 var(--sans);
+    font-variant-numeric: tabular-nums;
+}
+
+.sports-standings-table th,
+.sports-standings-table td {
+    padding: 2.5px 3px;
+    text-align: right;
+    border-bottom: 1px solid var(--rule);
+}
+
+.sports-standings-table th {
+    background: var(--wash);
+    font-size: 6px;
+    font-weight: 800;
+    color: var(--soft);
+    letter-spacing: 0.4px;
+}
+
+.sports-standings-table .st-team {
+    text-align: left;
+    padding-left: 4px;
+}
+
+.sports-standings-table tr:last-child td {
+    border-bottom: none;
+}
+
+.sports-standings-table tr.is-ours td {
+    font-weight: 900;
+    color: var(--ink);
+    background: var(--wash);
+}
+
+.sports-guardians-card {
+    border: 1px solid var(--rule);
+    border-top: 3px solid #00385D;
+    padding: 7px 8px 8px;
+    background: var(--wash);
+}
+
+.sports-guardians-headline {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 13.5pt;
-    line-height: 1.08;
-    margin: 3px 0 5px;
+    font-size: 9.6pt;
+    line-height: 1.12;
+    margin: 3px 0 3px;
 }
 
-.sports-primary p,
-.sports-secondary p {
-    line-height: 1.32;
+.sports-guardians-card p {
+    margin: 0;
+    font-size: 8pt;
+    line-height: 1.28;
 }
 
-.sports-national {
+/* Bottom Full-Width Band — Around the Country */
+.sports-national-band {
     border-top: 2px solid var(--ink);
     border-bottom: 1px solid var(--rule);
-    padding: 8px 0 9px;
-    overflow: hidden;
+    padding: 7px 0 8px;
 }
 
-.sports-national h2 {
-    font: 900 7.5px/1 var(--sans);
-    letter-spacing: 1.2px;
+.sports-national-kicker {
+    font: 900 7.2px/1 var(--sans);
+    letter-spacing: 1.1px;
     text-transform: uppercase;
     color: var(--accent);
-    margin: 0 0 4px;
-}
-
-.sports-national h3 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 14pt;
-    line-height: 1.1;
     margin: 0 0 6px;
 }
 
-.sports-photo {
-    width: 42%;
-    height: 136px;
-    float: right;
-    margin: 0 0 8px 14px;
-    background: var(--wash);
-    overflow: hidden;
+.sports-national-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.5fr 1.15fr;
+    gap: 12px;
+    align-items: start;
 }
 
-.sports-photo img {
+.sports-national-band.no-photo .sports-national-grid {
+    grid-template-columns: 1.6fr 1.1fr;
+}
+
+.sports-national-photo {
+    height: 138px;
+    background: var(--wash);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+}
+
+.sports-national-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
-.sports-national p {
-    font-size: 9.2pt;
-    line-height: 1.34;
+.sports-national-lead h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11.8pt;
+    line-height: 1.1;
+    margin: 0 0 4px;
+}
+
+.sports-national-lead p {
+    font-size: 8.3pt;
+    line-height: 1.3;
     margin: 0;
 }
 
 .sports-source {
     color: var(--soft);
-    font: 700 6.8px/1.2 var(--sans);
+    font: 700 6.4px/1.2 var(--sans);
     text-transform: uppercase;
-    letter-spacing: .5px;
-    margin-top: 5px;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
 }
 
 .sports-weekly {
-    clear: both;
-    margin-top: 8px;
-    padding-top: 6px;
-    border-top: 1px dotted var(--rule);
+    border-left: 1px solid var(--rule);
+    padding-left: 11px;
 }
 
 .sports-weekly h4 {
-    font: 900 7px/1 var(--sans);
-    letter-spacing: 1px;
+    font: 900 6.8px/1 var(--sans);
+    letter-spacing: 0.9px;
     text-transform: uppercase;
     color: var(--accent);
     margin: 0 0 4px;
@@ -1339,17 +1880,17 @@ body.sunday-edition .feature-edition-heading {
 
 .sports-weekly ul {
     margin: 0;
-    padding-left: 14px;
+    padding-left: 12px;
 }
 
 .sports-weekly li {
-    font-size: 8.5pt;
+    font-size: 7.9pt;
     line-height: 1.28;
-    margin: 2px 0;
+    margin: 3.5px 0;
 }
 
 .sports-weekly li span {
-    font: 700 6.8px/1 var(--sans);
+    font: 700 6.3px/1 var(--sans);
     color: var(--soft);
     text-transform: uppercase;
 }
@@ -1395,6 +1936,53 @@ body.sunday-edition .feature-edition-heading {
 
 
 
+.dialed-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 7px 0 8px;
+    padding: 7px 9px;
+    background: var(--wash);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--sans);
+}
+
+.dialed-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.dialed-cell + .dialed-cell {
+    padding-left: 8px;
+    border-left: 1px solid var(--hair);
+}
+
+.dialed-kicker {
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.dialed-cell strong {
+    font-size: 9pt;
+    line-height: 1.15;
+    color: var(--ink);
+}
+
+.dialed-cell small {
+    font-size: 7pt;
+    line-height: 1.2;
+    color: var(--soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* ==========================================================
    MOBILE / NARROW VIEWPORTS
    ========================================================== */
@@ -1420,17 +2008,35 @@ body.sunday-edition .feature-edition-heading {
     .weather,
     .weather-detail,
     .school-five-grid,
+    .dialed-strip,
     .hero-grid,
     .home-grid,
     .town-item,
     .feature-gallery-grid,
+    .sports-ribbon,
+    .sports-main-grid,
+    .sports-national-grid,
     .sports-secondary-grid {
         grid-template-columns: 1fr !important;
         gap: 10px !important;
     }
 
+    .sports-weekly {
+        border-left: none !important;
+        padding-left: 0 !important;
+        border-top: 1px dotted var(--rule);
+        padding-top: 8px;
+    }
+
     .masthead {
         text-align: center;
+    }
+
+    .dialed-cell + .dialed-cell {
+        padding-left: 0 !important;
+        padding-top: 6px !important;
+        border-left: 0 !important;
+        border-top: 1px solid var(--hair) !important;
     }
 
     img,
@@ -1524,9 +2130,9 @@ body.sunday-edition .feature-edition-heading {
 
         <div class="issue">
 
-            Vol. I · No. 362<br>
+            Vol. I · No. 363<br>
 
-            Dec 28, 2026
+            Dec 29, 2026
 
         </div>
 
@@ -1540,30 +2146,30 @@ body.sunday-edition .feature-edition-heading {
     <div class="weather">
 
         <div>
-            Monday, December 28, 2026
+            Tuesday, December 29, 2026
         </div>
 
         <div>
             Tempe
-            <strong>45°</strong>
-            Clear
+            <strong>50°</strong>
+            Cloudy
         </div>
 
         <div>
             High
-            <strong>75°</strong>
+            <strong>68°</strong>
             · Low
-            <strong>42°</strong>
+            <strong>46°</strong>
         </div>
 
         <div>
-            Rain 0%
-            · Wind 7 mph
+            Rain 1%
+            · Wind 1 mph
         </div>
 
         <div>
             UV
-            <strong>3.6</strong>
+            <strong>3.8</strong>
             · Moderate
         </div>
 
@@ -1574,7 +2180,7 @@ body.sunday-edition .feature-edition-heading {
 
         <div class="weather-note">
 
-            Feels like 36°
+            Feels like 44°
 
             <span class="alert">
                 
@@ -1583,7 +2189,7 @@ body.sunday-edition .feature-edition-heading {
         </div>
 
         <div>
-            <svg class="weather-chart" viewBox="0 0 650 78" role="img" aria-label="Hourly temperature forecast"><defs><linearGradient id="mgTempGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0.0%" stop-color="#2e9de2"/><stop offset="6.2%" stop-color="#2da0e0"/><stop offset="12.5%" stop-color="#2f9de3"/><stop offset="18.8%" stop-color="#26aed6"/><stop offset="25.0%" stop-color="#3ec05e"/><stop offset="31.2%" stop-color="#92b933"/><stop offset="37.5%" stop-color="#d2b317"/><stop offset="43.8%" stop-color="#f1b109"/><stop offset="50.0%" stop-color="#faaf05"/><stop offset="56.2%" stop-color="#faad06"/><stop offset="62.5%" stop-color="#faae06"/><stop offset="68.8%" stop-color="#bcb520"/><stop offset="75.0%" stop-color="#5cbe4b"/><stop offset="81.2%" stop-color="#3abe70"/><stop offset="87.5%" stop-color="#34bd86"/><stop offset="93.8%" stop-color="#31bc92"/><stop offset="100.0%" stop-color="#32bc90"/></linearGradient><linearGradient id="mgTempFill" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0.0%" stop-color="#2e9de2"/><stop offset="6.2%" stop-color="#2da0e0"/><stop offset="12.5%" stop-color="#2f9de3"/><stop offset="18.8%" stop-color="#26aed6"/><stop offset="25.0%" stop-color="#3ec05e"/><stop offset="31.2%" stop-color="#92b933"/><stop offset="37.5%" stop-color="#d2b317"/><stop offset="43.8%" stop-color="#f1b109"/><stop offset="50.0%" stop-color="#faaf05"/><stop offset="56.2%" stop-color="#faad06"/><stop offset="62.5%" stop-color="#faae06"/><stop offset="68.8%" stop-color="#bcb520"/><stop offset="75.0%" stop-color="#5cbe4b"/><stop offset="81.2%" stop-color="#3abe70"/><stop offset="87.5%" stop-color="#34bd86"/><stop offset="93.8%" stop-color="#31bc92"/><stop offset="100.0%" stop-color="#32bc90"/></linearGradient></defs><style>text{font:8px Arial,sans-serif;fill:#555}.temp{font:700 8.5px Arial,sans-serif;fill:#171613}</style><polygon points="20.0,43.0 20.0,41.2 58.1,40.5 96.2,41.3 134.4,37.1 172.5,25.2 210.6,20.2 248.8,16.7 286.9,15.0 325.0,14.1 363.1,13.7 401.2,14.0 439.4,17.9 477.5,23.1 515.6,26.8 553.8,28.6 591.9,29.7 630.0,29.5 630.0,43.0" fill="url(#mgTempFill)" opacity="0.14"/><polyline points="20.0,41.2 58.1,40.5 96.2,41.3 134.4,37.1 172.5,25.2 210.6,20.2 248.8,16.7 286.9,15.0 325.0,14.1 363.1,13.7 401.2,14.0 439.4,17.9 477.5,23.1 515.6,26.8 553.8,28.6 591.9,29.7 630.0,29.5" fill="none" stroke="url(#mgTempGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="48" width="610" height="4.2" rx="2.1" fill="url(#mgTempGrad)"/><circle cx="363.1" cy="13.7" r="2.7" fill="#faad06" stroke="#fff" stroke-width="0.9"/><text class="temp" x="363.1" y="9.2" text-anchor="middle">75°</text><circle cx="96.2" cy="41.3" r="2.7" fill="#2f9de3" stroke="#fff" stroke-width="0.9"/><text class="temp" x="96.2" y="36.8" text-anchor="middle">42°</text><g><line x1="20.0" y1="55.8" x2="20.0" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="20.0" y1="66.2" x2="20.0" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="14.8" y1="61.0" x2="13.4" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="25.2" y1="61.0" x2="26.6" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="16.3" y1="57.3" x2="15.3" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="23.7" y1="57.3" x2="24.7" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="16.3" y1="64.7" x2="15.3" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="23.7" y1="64.7" x2="24.7" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="20.0" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="58.1" y1="55.8" x2="58.1" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="58.1" y1="66.2" x2="58.1" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="52.9" y1="61.0" x2="51.5" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="63.3" y1="61.0" x2="64.7" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="54.4" y1="57.3" x2="53.4" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="61.8" y1="57.3" x2="62.8" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="54.4" y1="64.7" x2="53.4" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="61.8" y1="64.7" x2="62.8" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="58.1" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="96.2" y1="55.8" x2="96.2" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="96.2" y1="66.2" x2="96.2" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="91.0" y1="61.0" x2="89.7" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="101.5" y1="61.0" x2="102.8" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="92.5" y1="57.3" x2="91.5" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="100.0" y1="57.3" x2="101.0" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="92.5" y1="64.7" x2="91.5" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="100.0" y1="64.7" x2="101.0" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="96.2" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="134.4" y1="55.8" x2="134.4" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="134.4" y1="66.2" x2="134.4" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="129.2" y1="61.0" x2="127.8" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="139.6" y1="61.0" x2="141.0" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="130.7" y1="57.3" x2="129.7" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="138.1" y1="57.3" x2="139.1" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="130.7" y1="64.7" x2="129.7" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="138.1" y1="64.7" x2="139.1" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="134.4" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="172.5" y1="55.8" x2="172.5" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="172.5" y1="66.2" x2="172.5" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="167.3" y1="61.0" x2="165.9" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="177.7" y1="61.0" x2="179.1" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="168.8" y1="57.3" x2="167.8" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="176.2" y1="57.3" x2="177.2" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="168.8" y1="64.7" x2="167.8" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="176.2" y1="64.7" x2="177.2" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="172.5" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><path d="M205.6,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M243.8,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M281.9,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M320.0,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M358.1,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M396.2,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M434.4,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M472.5,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M510.6,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M548.8,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M586.9,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M625.0,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><text x="20.0" y="75" text-anchor="middle">6a</text><text x="134.4" y="75" text-anchor="middle">9a</text><text x="248.8" y="75" text-anchor="middle">12p</text><text x="363.1" y="75" text-anchor="middle">3p</text><text x="477.5" y="75" text-anchor="middle">6p</text><text x="591.9" y="75" text-anchor="middle">9p</text><text x="630.0" y="75" text-anchor="middle">10p</text></svg>
+            <svg class="weather-chart" viewBox="0 0 650 78" role="img" aria-label="Hourly temperature forecast"><defs><linearGradient id="mgTempGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0.0%" stop-color="#24b5d1"/><stop offset="6.2%" stop-color="#27aed7"/><stop offset="12.5%" stop-color="#28aad9"/><stop offset="18.8%" stop-color="#22b8ce"/><stop offset="25.0%" stop-color="#30bc99"/><stop offset="31.2%" stop-color="#3abe6e"/><stop offset="37.5%" stop-color="#51bf4f"/><stop offset="43.8%" stop-color="#7bbb3d"/><stop offset="50.0%" stop-color="#98b830"/><stop offset="56.2%" stop-color="#9db82e"/><stop offset="62.5%" stop-color="#97b931"/><stop offset="68.8%" stop-color="#6abc45"/><stop offset="75.0%" stop-color="#38be76"/><stop offset="81.2%" stop-color="#32bc8d"/><stop offset="87.5%" stop-color="#2ebb9f"/><stop offset="93.8%" stop-color="#28bab7"/><stop offset="100.0%" stop-color="#23b8cb"/></linearGradient><linearGradient id="mgTempFill" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0.0%" stop-color="#24b5d1"/><stop offset="6.2%" stop-color="#27aed7"/><stop offset="12.5%" stop-color="#28aad9"/><stop offset="18.8%" stop-color="#22b8ce"/><stop offset="25.0%" stop-color="#30bc99"/><stop offset="31.2%" stop-color="#3abe6e"/><stop offset="37.5%" stop-color="#51bf4f"/><stop offset="43.8%" stop-color="#7bbb3d"/><stop offset="50.0%" stop-color="#98b830"/><stop offset="56.2%" stop-color="#9db82e"/><stop offset="62.5%" stop-color="#97b931"/><stop offset="68.8%" stop-color="#6abc45"/><stop offset="75.0%" stop-color="#38be76"/><stop offset="81.2%" stop-color="#32bc8d"/><stop offset="87.5%" stop-color="#2ebb9f"/><stop offset="93.8%" stop-color="#28bab7"/><stop offset="100.0%" stop-color="#23b8cb"/></linearGradient></defs><style>text{font:8px Arial,sans-serif;fill:#555}.temp{font:700 8.5px Arial,sans-serif;fill:#171613}</style><polygon points="20.0,43.0 20.0,37.0 58.1,39.4 96.2,40.6 134.4,35.8 172.5,29.5 210.6,24.3 248.8,20.3 286.9,17.0 325.0,14.8 363.1,14.4 401.2,14.9 439.4,18.3 477.5,25.3 515.6,28.0 553.8,30.2 591.9,33.1 630.0,35.5 630.0,43.0" fill="url(#mgTempFill)" opacity="0.14"/><polyline points="20.0,37.0 58.1,39.4 96.2,40.6 134.4,35.8 172.5,29.5 210.6,24.3 248.8,20.3 286.9,17.0 325.0,14.8 363.1,14.4 401.2,14.9 439.4,18.3 477.5,25.3 515.6,28.0 553.8,30.2 591.9,33.1 630.0,35.5" fill="none" stroke="url(#mgTempGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="48" width="610" height="4.2" rx="2.1" fill="url(#mgTempGrad)"/><circle cx="363.1" cy="14.4" r="2.7" fill="#9db82e" stroke="#fff" stroke-width="0.9"/><text class="temp" x="363.1" y="9.9" text-anchor="middle">68°</text><circle cx="96.2" cy="40.6" r="2.7" fill="#28aad9" stroke="#fff" stroke-width="0.9"/><text class="temp" x="96.2" y="36.1" text-anchor="middle">46°</text><g><path d="M15.0,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M53.1,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><line x1="96.2" y1="55.8" x2="96.2" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="96.2" y1="66.2" x2="96.2" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="91.0" y1="61.0" x2="89.7" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="101.5" y1="61.0" x2="102.8" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="92.5" y1="57.3" x2="91.5" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="100.0" y1="57.3" x2="101.0" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="92.5" y1="64.7" x2="91.5" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="100.0" y1="64.7" x2="101.0" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="96.2" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="134.4" y1="55.8" x2="134.4" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="134.4" y1="66.2" x2="134.4" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="129.2" y1="61.0" x2="127.8" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="139.6" y1="61.0" x2="141.0" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="130.7" y1="57.3" x2="129.7" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="138.1" y1="57.3" x2="139.1" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="130.7" y1="64.7" x2="129.7" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="138.1" y1="64.7" x2="139.1" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="134.4" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="172.5" y1="55.8" x2="172.5" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="172.5" y1="66.2" x2="172.5" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="167.3" y1="61.0" x2="165.9" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="177.7" y1="61.0" x2="179.1" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="168.8" y1="57.3" x2="167.8" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="176.2" y1="57.3" x2="177.2" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="168.8" y1="64.7" x2="167.8" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="176.2" y1="64.7" x2="177.2" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="172.5" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="210.6" y1="55.8" x2="210.6" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="210.6" y1="66.2" x2="210.6" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="205.4" y1="61.0" x2="204.0" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="215.8" y1="61.0" x2="217.2" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="206.9" y1="57.3" x2="205.9" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="214.3" y1="57.3" x2="215.3" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="206.9" y1="64.7" x2="205.9" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="214.3" y1="64.7" x2="215.3" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="210.6" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="248.8" y1="55.8" x2="248.8" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="248.8" y1="66.2" x2="248.8" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="243.6" y1="61.0" x2="242.2" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="253.9" y1="61.0" x2="255.3" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="245.1" y1="57.3" x2="244.1" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="252.4" y1="57.3" x2="253.4" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="245.1" y1="64.7" x2="244.1" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="252.4" y1="64.7" x2="253.4" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="248.8" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><circle cx="284.6" cy="59.2" r="2.7" fill="#fab005"/><path d="M282.4,64.2 h9.2 a2.2,2.2 0 0 0 0,-4.4 a3.0,3.0 0 0 0 -5.6,-1.1 a2.4,2.4 0 0 0 -3.6,2.1 a2.0,2.0 0 0 0 0,3.4 z" fill="#b8bec6" stroke="#6c757d" stroke-width="0.6"/></g><g><line x1="325.0" y1="55.8" x2="325.0" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="325.0" y1="66.2" x2="325.0" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="319.8" y1="61.0" x2="318.4" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="330.2" y1="61.0" x2="331.6" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="321.3" y1="57.3" x2="320.3" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="328.7" y1="57.3" x2="329.7" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="321.3" y1="64.7" x2="320.3" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="328.7" y1="64.7" x2="329.7" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="325.0" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="363.1" y1="55.8" x2="363.1" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="363.1" y1="66.2" x2="363.1" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="357.9" y1="61.0" x2="356.5" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="368.3" y1="61.0" x2="369.7" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="359.4" y1="57.3" x2="358.4" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="366.8" y1="57.3" x2="367.8" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="359.4" y1="64.7" x2="358.4" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="366.8" y1="64.7" x2="367.8" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="363.1" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><line x1="401.2" y1="55.8" x2="401.2" y2="54.4" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="401.2" y1="66.2" x2="401.2" y2="67.6" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="396.1" y1="61.0" x2="394.6" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="406.4" y1="61.0" x2="407.9" y2="61.0" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="397.6" y1="57.3" x2="396.6" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="404.9" y1="57.3" x2="405.9" y2="56.3" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="397.6" y1="64.7" x2="396.6" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><line x1="404.9" y1="64.7" x2="405.9" y2="65.7" stroke="#f59f00" stroke-width="1.2" stroke-linecap="round"/><circle cx="401.2" cy="61.0" r="3.2" fill="#fab005" stroke="#e67700" stroke-width="0.6"/></g><g><path d="M434.4,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M472.5,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M510.6,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><path d="M548.8,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><g><circle cx="589.6" cy="59.2" r="2.7" fill="#fab005"/><path d="M587.4,64.2 h9.2 a2.2,2.2 0 0 0 0,-4.4 a3.0,3.0 0 0 0 -5.6,-1.1 a2.4,2.4 0 0 0 -3.6,2.1 a2.0,2.0 0 0 0 0,3.4 z" fill="#b8bec6" stroke="#6c757d" stroke-width="0.6"/></g><g><path d="M625.0,64.0 h10.0 a2.4,2.4 0 0 0 0,-4.7 a3.3,3.3 0 0 0 -6.1,-1.2 a2.6,2.6 0 0 0 -3.9,2.3 a2.1,2.1 0 0 0 0,3.6 z" fill="#adb5bd" stroke="#6c757d" stroke-width="0.65"/></g><text x="20.0" y="75" text-anchor="middle">6a</text><text x="134.4" y="75" text-anchor="middle">9a</text><text x="248.8" y="75" text-anchor="middle">12p</text><text x="363.1" y="75" text-anchor="middle">3p</text><text x="477.5" y="75" text-anchor="middle">6p</text><text x="591.9" y="75" text-anchor="middle">9p</text><text x="630.0" y="75" text-anchor="middle">10p</text></svg>
         </div>
 
     </div>
@@ -1597,7 +2203,7 @@ body.sunday-edition .feature-edition-heading {
             Your Day
         </span>
 
-        ASU · Next Five Days
+        <span class="cal-legend"><span class="cal-legend-item"><i class="cal-dot" style="background:#2563eb"></i>Personal</span><span class="cal-legend-item"><i class="cal-dot" style="background:#8d201c"></i>Work</span><span class="cal-legend-item"><i class="cal-dot" style="background:#1e6b3c"></i>Hockey</span></span>
 
     </div>
 
@@ -1606,36 +2212,12 @@ body.sunday-edition .feature-edition-heading {
         
         <div class="school-five-grid">
         
-            <article class="school-day-card">
+            <article class="school-day-card is-today">
 
                 <header>
 
                     <b>
                         TODAY
-                    </b>
-
-                    <span>
-                        Dec 28
-                    </span>
-
-                </header>
-
-                <div class="school-card-items">
-                    
-            <div class="school-clear">
-                Nothing due
-            </div>
-            
-                </div>
-
-            </article>
-            
-            <article class="school-day-card">
-
-                <header>
-
-                    <b>
-                        TUE
                     </b>
 
                     <span>
@@ -1646,10 +2228,18 @@ body.sunday-edition .feature-edition-heading {
 
                 <div class="school-card-items">
                     
-            <div class="school-clear">
-                Nothing due
-            </div>
-            
+    <div class="school-task" style="border-left: 2.5px solid #2563eb; padding-left: 5px;">
+
+        <strong>
+            Phone off/Go to bed
+        </strong>
+
+        <span>
+            9:30 PM
+        </span>
+
+    </div>
+    
                 </div>
 
             </article>
@@ -1670,10 +2260,18 @@ body.sunday-edition .feature-edition-heading {
 
                 <div class="school-card-items">
                     
-            <div class="school-clear">
-                Nothing due
-            </div>
-            
+    <div class="school-task" style="border-left: 2.5px solid #2563eb; padding-left: 5px;">
+
+        <strong>
+            Phone off/Go to bed
+        </strong>
+
+        <span>
+            9:30 PM
+        </span>
+
+    </div>
+    
                 </div>
 
             </article>
@@ -1695,7 +2293,7 @@ body.sunday-edition .feature-edition-heading {
                 <div class="school-card-items">
                     
             <div class="school-clear">
-                Nothing due
+                All clear
             </div>
             
                 </div>
@@ -1719,7 +2317,31 @@ body.sunday-edition .feature-edition-heading {
                 <div class="school-card-items">
                     
             <div class="school-clear">
-                Nothing due
+                All clear
+            </div>
+            
+                </div>
+
+            </article>
+            
+            <article class="school-day-card">
+
+                <header>
+
+                    <b>
+                        SAT
+                    </b>
+
+                    <span>
+                        Jan 2
+                    </span>
+
+                </header>
+
+                <div class="school-card-items">
+                    
+            <div class="school-clear">
+                All clear
             </div>
             
                 </div>
@@ -1730,6 +2352,26 @@ body.sunday-edition .feature-edition-heading {
         
 
     </section>
+
+    
+    &lt;div class=&quot;dialed-strip&quot; aria-label=&quot;Dialed daily snapshot&quot;&gt;
+      &lt;div class=&quot;dialed-cell&quot;&gt;
+        &lt;span class=&quot;dialed-kicker&quot;&gt;Dialed · Training&lt;/span&gt;
+        &lt;strong&gt;Cardio · Yoga · 65 min&lt;/strong&gt;
+        &lt;small&gt;1/4 this wk · Start streak · 20m StairMaster&lt;/small&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;dialed-cell&quot;&gt;
+        &lt;span class=&quot;dialed-kicker&quot;&gt;Dialed · Faith&lt;/span&gt;
+        &lt;strong&gt;Day 320 / 365&lt;/strong&gt;
+        &lt;small&gt;1d behind plan&lt;/small&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;dialed-cell&quot;&gt;
+        &lt;span class=&quot;dialed-kicker&quot;&gt;Dialed · Tasks&lt;/span&gt;
+        &lt;strong&gt;All clear &amp;#10003;&lt;/strong&gt;
+        &lt;small&gt;No open tasks due today&lt;/small&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    
 
 
     <!-- NATIONAL -->
@@ -1756,7 +2398,7 @@ body.sunday-edition .feature-edition-heading {
             
     <figure class="photo hero-photo">
         <img
-            src="https://images.wsj.net/im-54227245"
+            src="https://images.wsj.net/im-38823110"
             alt=""
             onerror="
                 this.parentElement.style.display='none'
@@ -1766,11 +2408,15 @@ body.sunday-edition .feature-edition-heading {
     
 
             <h2>
-                North Korea’s Hackers Used American AI to Steal Faces, Files and Crypto
+                Big Tech’s Worst Nightmare Is a Lawyer From New Mexico
             </h2>
 
             <p>
-                North Korea&#x27;s Hackers Used American AI to Steal Faces, Files and Crypto The FBI reported on Monday that hackers operating out of North Korea deployed a sophisticated bot network powered by artificial intelligence to execute a massive data theft operation against over 1,400 individuals. This digital assault resulted in the unauthorized acquisition of personal files, identity documents, and access credentials associated with approximately 400 million unique internet accounts worldwide. FBI official statements indicate that the malicious team utilized a specialized chatbot capable of mimicking human behavior to bypass security protocols across various platforms. The compromised systems belong to well-known public figures and celebrities, alongside numerous lesser-known users whose privacy was violated during the offensive. The FBI confirmed the financial impact of the breach, noting that the hackers extracted roughly $400 million in cryptocurrency. The source material does not specify the origin of the stolen funds nor disclose whether they were held for ransom or transferred to North Korean government accounts; this aspect remains unverified based on current information.
+                AT THE COLUMBIA COLLEGE, UTAH CITY OFFICERS WERE AWAITING A REPORT ON NEW YORK STATE HIGH SCHOOL STUDENTS FROM THE NEW DELAWARE STATE AGENCY FOR EDUCATION AND TRAINING. They were told the report was in &quot;the process,&quot; leaving a question regarding where the final findings would appear without any specific date or location of release. This delay occurred despite Governor Chris Cox&#x27;s prior assurance that such reports are essential for understanding state education trends.
+
+Meanwhile, Attorney General Raúl Torrez in New Mexico has secured billions in funding from Meta and announced a comparison of the artificial intelligence race to nuclear weapons. Critics argue this strategy drives off jobs rather than creating economic growth, while supporters contend it fills a critical void Washington State left behind when officials refused to accept their own AI data.
+
+The situation underscores the divergent approaches between major tech firms and local state administrations regarding AI&#x27;s role in future workforce dynamics and educational planning.
             </p>
 
         </article>
@@ -1785,11 +2431,11 @@ body.sunday-edition .feature-edition-heading {
             
 
             <h3>
-                Bar Exam Scandal Throws Arkansas Into Legal Chaos
+                Celebrate nature&#x27;s wild and wacky creatures with Animal Oddballs
             </h3>
 
             <p>
-                The Arkansas State Bar Association imposed temporary suspensions on dozens of attorneys accused of falsifying bar exam scores during an ongoing legal scandal. This measure was taken by the state&#x27;s highest court, which ordered specific professionals suspended pending further investigation. The controversy centers on allegations that test results for approximately 80 young attorneys were altered to influence outcomes in their initial licensing examinations. As proceedings move forward in this rapidly evolving case, the legal landscape for the Arkansas Bar remains uncertain.
+                National Geographic&#x27;s Underdogs recently aired last year with Ryan Reynolds, highlighting &quot;outcast&quot; species like the outcasts and benchwarmers for their unconventional hygiene or unsavory courtship rituals. Now, the duo is launching *Animal Oddballs* for this Sunday morning broadcast in the Pacific time zone. This three-part series, a shorter counterpart to the five-part Underdogs, captures the same free spirit with Reynolds&#x27; edgy comic tone, aiming to combat post-holiday malaise through accurate natural history and scientific revelation. Produced across five continents for over 700 days using custom-built macro cameras and underwater drones, the program will feature episodes organized by themes including &quot;Daringly Different&quot; and &quot;Terrible Kids.&quot; Reynolds...
             </p>
 
 
@@ -1800,11 +2446,11 @@ body.sunday-edition .feature-edition-heading {
                 </div>
 
                 <h3>
-                    Facing congressional inquiries, SpaceX details its restrictions on Starlink in Ukraine
+                    Trump Warns Chinese Attack on Taiwan ‘Inevitable’ Due to Chip Bill
                 </h3>
 
                 <p>
-                    Facing congressional inquiries, SpaceX clarified its role in Ukraine on Wednesday by issuing a statement warning against misinformation regarding Starlink and Starshield programs. The developer noted it had developed Starshield over a decade to provide satellite communications including a militarized variant for government use. While the U.S. government purchased these services, including extended access to Ukraine, specific terms governing that access have not been publicly disclosed by SpaceX. The company aims to preempt potential political controversy ahead of the anticipated control transfer to Democrats in Congress.
+                    Trump warned that China&#x27;s military action in Taiwan is inevitable, citing President Joe Biden&#x27;s export controls on chips as a critical cause. However, the administration conceded that these legislative measures are insufficient and may not be enough to stop aggressive Chinese behavior in the region. This stance follows recent tensions where Chinese officials have threatened an attack against Taiwanese residents at their residences. Consequently, there are concerns about potential escalation into a broader global conflict involving major powers such as Russia and the United States.
                 </p>
 
             </article>
@@ -1838,7 +2484,7 @@ body.sunday-edition .feature-edition-heading {
             
     <figure class="photo local-photo">
         <img
-            src="https://www.cleveland.com/resizer/v2/DHIQXEJA35ET7MOC7OI3RU5XLA.JPG?auth=e0dbc3062e4696cd70c880e32dd247451d00869399d030efcda8066980d47ced&amp;smart=true&amp;height=1200"
+            src="https://www.cleveland.com/resizer/v2/N6HF6CO5D5GXDPLWRLB6AXXE4E.jpg?auth=e28ec6cf9c288a16f9af49a255e137d4845886daac0a26f706978a26a4ba549e&amp;smart=true&amp;height=1200"
             alt=""
             onerror="
                 this.parentElement.style.display='none'
@@ -1848,11 +2494,11 @@ body.sunday-edition .feature-edition-heading {
     
 
             <h3>
-                North Olmsted mayor says 2027 will find city addressing finances, future projects
+                A stunning year of growth, setbacks and big bets in 3 Lorain County cities
             </h3>
 
             <p>
-                North Olmsted Mayor Nicole Dailey Jones has confirmed that fiscal stability will remain the primary concern for City Hall during its scheduled review in early 2027. This financial preoccupation stems from ongoing community discussions about essential improvements such as road repairs and new facilities. The Mayor intends to present a detailed budget proposal before this upcoming council meeting, ensuring all proposed initiatives align with the city&#x27;s limited resources. While specific spending targets have not been released by Dailey Jones at this time, reports indicate that future capital projects will require significant funding allocations or potential adjustments to current maintenance contracts. Council members are expected to review these fiscal constraints during the scheduled session to determine how resources are best distributed across various municipal departments.
+                A Stunning Year of Growth, Setbacks, and Big Bets in Three Lorain County Cities Lorain County recently concluded its 2024 legislative session with significant progress on infrastructure projects across the region. The session focused heavily on revitalizing three major communities: Cleveland, Sandusky, and Miamisburg, which are central to eastern county development strategies. During these sessions, county officials adopted numerous bills advancing public transit networks and improving roadway connectivity. Key developments included a substantial funding allocation for the construction of new bus routes serving downtown neighborhoods in all three cities. This investment aims to enhance accessibility for residents and boost local commerce by connecting underserved areas to regional job centers. Financial challenges during the year prompted careful budget reviews, yet decision-makers proceeded with the initiative despite budgetary pressures to ensure long-term community needs.
             </p>
 
         </article>
@@ -1867,11 +2513,34 @@ body.sunday-edition .feature-edition-heading {
             <div class="town-list">
 
                 
-        <div class="local-empty">
-            No strong Valley event picks
-            found this morning.
-        </div>
-        
+            <article class="town-item">
+
+                <div class="town-num">
+                    01
+                </div>
+
+                <div class="town-copy">
+
+                    <div class="town-when">
+                        Jan 1 – Jan 3, 2027 · ASU Gammage, Tempe Diablo Stadium (Phoenix Raceway)
+                    </div>
+
+                    <h3>
+                        ASU Gammage Presents &#x27;Beetlejuice&#x27;
+                    </h3>
+
+                    <p>
+                        Live music concert at ASU stadium with a special guest artist.
+                    </p>
+
+                    <small>
+                        Valley Event Calendar
+                    </small>
+
+                </div>
+
+            </article>
+            
 
             </div>
 
@@ -1896,7 +2565,7 @@ body.sunday-edition .feature-edition-heading {
         </span>
 
         <span>
-            Dec 28, 2026
+            Dec 29, 2026
         </span>
 
     </footer>
@@ -1948,7 +2617,7 @@ body.sunday-edition .feature-edition-heading {
 
             Morning Edition<br>
 
-            Dec 28, 2026
+            Dec 29, 2026
 
         </div>
 
@@ -1958,67 +2627,54 @@ body.sunday-edition .feature-edition-heading {
     <section class="feature-edition-heading">
 
         <h2>
-            Monday Morning Matchup
+            Tech Tuesday
         </h2>
 
         <div>
-            The weekend in sports and what comes next
+            Science, engineering, AI, materials and discovery
         </div>
 
     </section>
 
 
     
-    <article class="feature-article monday-matchup">
-        <div class="feature-content"><div class="sports-page-body">
-    <section class="sports-primary">
-        <h2>Browns</h2>
-        <h3 class="sports-story-headline">Browns win despite losing to Ravens</h3>
-        <div class="sports-primary-score">L · CLE 20 – BAL 23</div>
-        <div class="sports-primary-meta">Dec 27 · Away vs Baltimore Ravens</div>
-        <p class="sports-recap">On Sunday, the Browns lost to the Ravens by a narrow margin of 3 points. Despite suffering their third bad loss of the season, they managed to outscore their opponent on possession. Both teams played with poor execution, but the Browns secured the victory.</p>
-        <div class="sports-secondary-brief"><h4>AFC wild card field: Steelers and Patriots fighting for remaining spots</h4><p>The AFC wild card race is now in its final phase, with two weeks left to determine the outcome. Three teams vied for just two available spots: the Cleveland Browns, the Baltimore Ravens, and the Pittsburgh Steelers.</p></div>
+    <article
+        class="feature-article feature-one-column has-ticker"
+        data-word-count="15"
+    >
+
+        <section class="feature-ticker-band"><div class="ft-kicker">This Week in AI &amp; Frontier Tech</div><div class="ft-grid" style="grid-template-columns:repeat(4,1fr)"><div class="ft-item"><div class="ft-title">The Bizarre Wedding Where AI Agents Kissed, Danced and Got Back to Work</div><div class="ft-source">Technology - WSJ</div></div><div class="ft-item"><div class="ft-title">The Misguided Government Rule Creating AI Blind Spots</div><div class="ft-source">Technology - WSJ</div></div><div class="ft-item"><div class="ft-title">Singapore Charges Megaspeed Over Transfer of Servers With Nvidia AI Chips</div><div class="ft-source">Technology - WSJ</div></div><div class="ft-item"><div class="ft-title">A Protein-Folding Expert Would Like a Word With Mathematicians</div><div class="ft-source">Quanta Magazine</div></div></div></section>
+
+        <header class="feature-header">
+
+            <div class="feature-length">
+                SHORT READ · 15 WORDS
+            </div>
+
+            <h1>
+                These Chip Stocks Offer AI Rewards Without All the Risk
+            </h1>
+
+            <div class="feature-meta">
+                Technology - WSJ.com · Dec 28, 2026
+            </div>
+
+        </header>
+
+        <div class="feature-content">
+
+            <div class="feature-body">
+                <figure class="feature-inline-figure"><img src="https://images.wsj.net/im-46583208" alt="" onerror="this.closest('figure').style.display='none'"></figure>
+            <p class="feature-opening">
+                The use of old-school, analog chips is growing fast in cars, medical devices and smartphones.
+            </p>
+            
+            </div>
+
+        </div>
+
         
-        <div class="sports-meta-bar">
-            <div class="sports-next"><strong>NEXT GAME</strong> · IND @ CLE<small>Jan 3 · 11:00 AM MST · Home</small></div>
-            <div class="sports-standing"><strong>STANDING</strong> · 7th in American Football Conference</div>
-        </div>
-    </section>
-    <div class="sports-secondary-grid">
-    <section class="sports-secondary">
-        <h2>Cavaliers</h2>
-        <h3 class="sports-story-headline">Mitchell&#x27;s historic 8th triple-double sets season record</h3>
-        <div class="sports-secondary-score">W · CLE 123 – WSH 104</div>
-        <div class="sports-primary-meta">Dec 27 · Home vs Washington Wizards</div>
-        <p>Donovan Mitchell led the Cleveland Cavaliers to an 123-104 victory over the Wizards, scoring 34 points in a game that added eight to his total three-pointers. Harden contributed 29 points while Tre Young scored 24 with 13 assists. This win extended the Cavs&#x27; winning streak to four games and marked the team&#x27;s eighth straight victory. Mitchell hit the buzzer-beater jumper in the final quarter to help secure their 30-point game of the season.</p>
-        <div class="sports-next"><strong>NEXT</strong> · CLE @ BOS<small>Dec 28 · 6:00 PM MST · Away</small></div>
-        <div class="sports-standing"><strong>STANDING</strong> · 2nd in Central Division</div>
-    </section>
-    
-    <section class="sports-secondary">
-        <h2>Ohio State</h2>
-        <h3 class="sports-story-headline">Ryan Day Buyout Could Cost Ohio State $57.5 Million - NGSC Sports -</h3>
-        <div class="sports-secondary-score"></div>
-        <div class="sports-primary-meta"></div>
-        <p>Ryan Day Buyout Could Cost Ohio State $57.5 Million NGSC Sports -</p>
-        <div class="sports-next"><strong>NEXT</strong> · No upcoming game listed<small></small></div>
-        <div class="sports-standing"><strong>STANDING</strong> · 5th in Big Ten</div>
-    </section>
-    </div>
-    <section class="sports-national">
-        <h2>AROUND THE COUNTRY · WEEK IN SPORTS</h2>
-        <div class="sports-photo"><img src="https://a.espncdn.com/photo/2026/1226/r1764287_608x342_16-9.jpg" alt="What Notre Dame is doing to counteract the playoff layoff"></div>
-        <h3>What Notre Dame is doing to counteract the playoff layoff</h3>
-        <p>CFP quarterfinal teams that earned a bye are 1-7 in the 12-team era. Coaches who have dealt with the extended break offer advice.</p>
-        <div class="sports-source">ESPN COLLEGE-FOOTBALL</div>
-        <div class="sports-weekly"><h4>THIS WEEK'S TOP HEADLINES</h4><ul><li><strong>Sources: QB Washington tells Maryland he&#x27;s transferring</strong> <span>(www.espn.com - NCF)</span></li><li><strong>🔮 Predicting the score of every bowl game, including the CFP</strong> <span>(www.espn.com - NCF)</span></li><li><strong>&#x27;Championship defense&#x27; by Chiefs keeps division hopes alive</strong> <span>(www.espn.com - NFL)</span></li></ul></div>
-    </section>
-    
-    <section class="sports-guardians-strip">
-        <h2>Guardians · OFFSEASON WATCH</h2>
-        <p>No major Guardians development is currently verified.</p>
-    </section>
-    </div></div>
+
     </article>
     
 
@@ -2030,11 +2686,11 @@ body.sunday-edition .feature-edition-heading {
         </span>
 
         <span>
-            Monday Morning Matchup
+            Tech Tuesday
         </span>
 
         <span>
-            Dec 28, 2026
+            Dec 29, 2026
         </span>
 
     </footer>

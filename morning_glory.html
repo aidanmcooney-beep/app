@@ -935,8 +935,58 @@ body.sunday-edition .feature-edition-heading {
 }
 
 .feature-article.has-ticker .feature-body {
-    max-height: 6.45in;
+    max-height: 5.9in;
     overflow: hidden;
+}
+
+.feature-bullets-band {
+    padding: 6px 9px 7px;
+}
+
+.ft-bullets {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ft-bullet-item {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 7px;
+    padding-top: 3.5px;
+    border-top: 1px solid var(--hair);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 7.45pt;
+    line-height: 1.24;
+    color: var(--ink);
+}
+
+.ft-bullet-item:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.ft-cat {
+    font: 900 6.1px/1.15 var(--sans);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.ft-bullet-copy strong {
+    font-weight: 700;
+}
+
+.ft-inline-src {
+    font: 700 6px/1.1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--soft);
 }
 
 /* ==========================================================
@@ -2152,7 +2202,7 @@ body.sunday-edition .feature-edition-heading {
         <div>
             Tempe
             <strong>66°</strong>
-            Partly Cloudy
+            Cloudy
         </div>
 
         <div>
@@ -2398,7 +2448,7 @@ body.sunday-edition .feature-edition-heading {
             
     <figure class="photo hero-photo">
         <img
-            src="https://npr.brightspotcdn.com/dims3/default/strip/false/crop/4270x2847+0+0/resize/4270x2847!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fdf%2F01%2F8896809b44e19dbfae40e16bf788%2Fap26363593997932.jpg"
+            src="https://images.wsj.net/im-57481272"
             alt=""
             onerror="
                 this.parentElement.style.display='none'
@@ -2408,15 +2458,13 @@ body.sunday-edition .feature-edition-heading {
     
 
             <h2>
-                U.S. defends Cuba strikes during U.N. Security Council emergency meeting
+                The 32 Minutes From Order to Impact: See How the U.S. Struck Cuba
             </h2>
 
             <p>
-                U.S. Ambassador to the U.N. Mike Waltz defended recent strikes against Cuba during an emergency meeting of the U.N. Security Council. 
+                Video, photos, flight-tracking data, and satellite imagery document how an overnight attack on a Havana shipyard unfolded. 
 
-Waltz stated that President Trump acted &quot;to protect the American homeland from a growing offensive military threat.&quot; 
-
-Despite the administration&#x27;s justification, major U.S. allies showed skepticism regarding the military action during the session.
+The visual and digital evidence details the sequence of events during the military strike, capturing the operation from the initial order to the impact.
             </p>
 
         </article>
@@ -2431,11 +2479,13 @@ Despite the administration&#x27;s justification, major U.S. allies showed skepti
             
 
             <h3>
-                Google Says Hackers Stole Code From Two Gemini Models
+                Democrats Turn Up Heat on AI’s Top Executives
             </h3>
 
             <p>
-                Google stated that hackers stole code from two Gemini models. The company is currently working with the FBI to identify the attacker.
+                Lawmakers are demanding testimony from top artificial intelligence executives, including Elon Musk, Mark Zuckerberg, and Sam Altman. 
+
+Congressional Democrats are seeking to question these industry leaders regarding the potential risks posed by artificial intelligence technology.
             </p>
 
 
@@ -2446,13 +2496,13 @@ Despite the administration&#x27;s justification, major U.S. allies showed skepti
                 </div>
 
                 <h3>
-                    SpaceX seeks US approval for Lunarlink satellite network around moon
+                    &#x27;Bigger than Barack Obama&#x27;s election&#x27;: Scholars reflect on Mississippi Senate race
                 </h3>
 
                 <p>
-                    SpaceX is seeking United States approval to deploy Lunarlink, a proposed satellite network designed to orbit the moon. 
+                    Mississippi natives and scholars Eddie Glaude Jr. and Kiese Laymon have reflected on the historic election of Scott Colom. Colom has become the state&#x27;s first Black U.S. senator in nearly 150 years. 
 
-The initiative was revealed through recent filings, though further details regarding the timeline, technical specifications, and regulatory process were not specified in the initial announcement.
+Scholars compared the significance of the outcome to Barack Obama&#x27;s election, calling it &quot;bigger.&quot; The commentary was originally broadcast in November 2026.
                 </p>
 
             </article>
@@ -2500,9 +2550,11 @@ The initiative was revealed through recent filings, though further details regar
             </h3>
 
             <p>
-                Avon Lake faces a budget gap of approximately $1.5 million for 2027 even after making more than $1 million in cuts, according to Mayor Mark Spaetzel. 
+                Avon Lake continues to face a budget gap of approximately $1.5 million for 2027, according to Mayor Mark Spaetzel. 
 
-Spaetzel stated that staffing reductions are currently on the table as the city addresses the remaining financial shortfall.
+The projected shortfall remains despite the city previously cutting more than $1 million from its budget. 
+
+Mayor Spaetzel stated that staffing reductions are currently on the table as the city addresses the ongoing financial deficit.
             </p>
 
         </article>
@@ -2526,15 +2578,15 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
                 <div class="town-copy">
 
                     <div class="town-when">
-                        Nov 30, 2026 – Jan 2, 2027 · Culinary Dropout
+                        Jan 3 – Feb 28, 2027 · Tempe Town Lake and Tempe Beach Park
                     </div>
 
                     <h3>
-                        Bar Blitzen at Culinary Dropout
+                        Tempe Town Lake and Tempe Beach Park Hundred Mile Brewing Special Events
                     </h3>
 
                     <p>
-                        Holiday pop-up experience.
+                        Includes the &quot;Devour Culinary Classic&quot; (Feb 27-28) and &quot;Brewing Special Events.&quot; While this event runs into February, January events include regular market access.
                     </p>
 
                     <small>
@@ -2554,15 +2606,15 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
                 <div class="town-copy">
 
                     <div class="town-when">
-                        Dec 17, 2026 – Jan 3, 2027 · Desert Botanical Garden
+                        Dec 29, 2026 – Jan 31, 2027 · Mullett Arena (Yucca Tap Room)
                     </div>
 
                     <h3>
-                        Las Noches de las Luminarias
+                        Mullett Arena Special Events Live Music at Yucca Tap Room
                     </h3>
 
                     <p>
-                        Festive holiday light display at the Desert Botanical Garden.
+                        A recurring special events night at the Yucca Tap Room.
                     </p>
 
                     <small>
@@ -2582,19 +2634,19 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
                 <div class="town-copy">
 
                     <div class="town-when">
-                        Dec 24, 2026 – Jan 9, 2027 · Drink Me! Tea Room
+                        Jan 5 – Jan 16, 2027 · Phoenix Zoo / Arizona Center for Nature Conservation
                     </div>
 
                     <h3>
-                        Drink Me! Team Room Events
+                        Phoenix Zoo | Arizona Center for Nature Conservation ZooLights at the Phoenix Zoo
                     </h3>
 
                     <p>
-                        Special themed tea room events.
+                        ZooLights is a family-friendly lighting event starting December 29. The specific event window provided in the text is Jan 5–Jan 16.
                     </p>
 
                     <small>
-                        Tempe Tourism
+                        Visit Phoenix
                     </small>
 
                 </div>
@@ -2610,47 +2662,19 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
                 <div class="town-copy">
 
                     <div class="town-when">
-                        Nov 13, 2026 – Jan 3, 2027 · Tempe Diablo Stadium
+                        Jan 1 – Jan 3, 2027 · Tempe Diablo Stadium (ASU Gammage)
                     </div>
 
                     <h3>
-                        World of Illumination
+                        Tempe Diablo Stadium ASU Gammage Presents &quot;Beetlejuice&quot;
                     </h3>
 
                     <p>
-                        Holiday light show experience.
+                        The ASU Gammage presents &quot;Beetlejuice&quot; as part of the Spring Training festivities. This is a major sports event held at Tempe&#x27;s primary stadium.
                     </p>
 
                     <small>
-                        Tempe Tourism
-                    </small>
-
-                </div>
-
-            </article>
-            
-            <article class="town-item">
-
-                <div class="town-num">
-                    05
-                </div>
-
-                <div class="town-copy">
-
-                    <div class="town-when">
-                        December 29, 2026 - January 3, 2027 · JW Marriott Phoenix Desert Ridge Resort &amp; Spa
-                    </div>
-
-                    <h3>
-                        Jingle at JW Desert Ridge
-                    </h3>
-
-                    <p>
-                        Holiday event featuring seasonal festivities.
-                    </p>
-
-                    <small>
-                        Visit Phoenix
+                        Downtown Tempe
                     </small>
 
                 </div>
@@ -2747,7 +2771,7 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
         </h2>
 
         <div>
-            Science, engineering, AI, materials and discovery
+            AI, engineering, robotics, materials, science &amp; medicine
         </div>
 
     </section>
@@ -2756,23 +2780,23 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
     
     <article
         class="feature-article feature-two-column has-ticker"
-        data-word-count="700"
+        data-word-count="967"
     >
 
-        <section class="feature-ticker-band"><div class="ft-kicker">This Week in AI &amp; Frontier Tech</div><div class="ft-grid" style="grid-template-columns:repeat(4,1fr)"><div class="ft-item"><div class="ft-title">Democrats Rework Their Congressional Agenda After Attack on Cuba</div><div class="ft-source">Technology - WSJ</div></div><div class="ft-item"><div class="ft-title">The Bizarre Wedding Where AI Agents Kissed, Danced and Got Back to Work</div><div class="ft-source">Technology - WSJ</div></div><div class="ft-item"><div class="ft-title">Democrats Turn Up Heat on AI’s Top Executives</div><div class="ft-source">Technology - WSJ</div></div><div class="ft-item"><div class="ft-title">The Misguided Government Rule Creating AI Blind Spots</div><div class="ft-source">Technology - WSJ</div></div></div></section>
+        <section class="feature-ticker-band feature-bullets-band"><div class="ft-kicker">The Week in 5 · AI · Tech · Robotics · Science · Medicine</div><ul class="ft-bullets"><li class="ft-bullet-item"><span class="ft-cat">AI</span><span class="ft-bullet-copy"><strong>Five minutes with AI shifted beliefs</strong> — A five-minute conversation with an AI chatbot convinced nearly one in three participants to abandon a false belief. <span class="ft-inline-src">(All Top News -- ScienceDaily)</span></span></li><li class="ft-bullet-item"><span class="ft-cat">Tech</span><span class="ft-bullet-copy"><strong>Diamond composite transforms into graphite</strong> — Scientists blasted a diamond composite with aluminum projectiles and discovered that portions of it converted into graphite within microseconds. <span class="ft-inline-src">(Engineering News -- ScienceDaily)</span></span></li><li class="ft-bullet-item"><span class="ft-cat">Robotics</span><span class="ft-bullet-copy"><strong>Soft robots get glowing skin</strong> — Scientists developed flexible fibers that make soft robots glow as they move, allowing tracking without batteries or complex electronics. <span class="ft-inline-src">(Engineering News -- ScienceDaily)</span></span></li><li class="ft-bullet-item"><span class="ft-cat">Science</span><span class="ft-bullet-copy"><strong>Apollo 17 reveals mysterious sulfur</strong> — Scientists analyzing Apollo 17 samples discovered a mysterious sulfur signature unlike anything found on Earth. <span class="ft-inline-src">(All Top News -- ScienceDaily)</span></span></li><li class="ft-bullet-item"><span class="ft-cat">Medicine</span><span class="ft-bullet-copy"><strong>Selenium activates gut inflammation switch</strong> — Researchers discovered that selenium helps activate a biological switch that enables the immune system to resolve gut inflammation. <span class="ft-inline-src">(Health &amp; Medicine News -- ScienceDaily)</span></span></li></ul></section>
 
         <header class="feature-header">
 
             <div class="feature-length">
-                FEATURE · 700 WORDS
+                FEATURE · 967 WORDS
             </div>
 
             <h1>
-                Strange distortions in cosmic light could unmask dark matter
+                AI searched 100 million possibilities and found a cheaper way to 3D-print a NASA rocket alloy
             </h1>
 
             <div class="feature-meta">
-                All Top News -- ScienceDaily · Dec 28, 2026
+                Robotics Research News -- ScienceDaily · Aug 27, 2026
             </div>
 
         </header>
@@ -2780,77 +2804,109 @@ Spaetzel stated that staffing reductions are currently on the table as the city 
         <div class="feature-content">
 
             <div class="feature-body">
-                <figure class="feature-inline-figure"><img src="https://www.sciencedaily.com/images/1920/lensing-schematic.webp" alt="" onerror="this.closest('figure').style.display='none'"></figure><figure class="feature-inline-figure"><img src="/images/1920/lensing-schematic.webp" alt="Artist’s impression illustrating how wave-like density patterns produced by ultralight dark matter could warp space and alter the path of light from a distant source. As the light travels past the lensing object on its way to Earth, it follows a distorted path shaped by the surrounding mass distribution. The reflective sphere symbolizes the still-unknown nature of dark matter. The image was created using 3D computer graphics software. Credit: Amruth Alfred" onerror="this.closest('figure').style.display='none'"><figcaption>Artist’s impression illustrating how wave-like density patterns produced by ultralight dark matter could warp space and alter the path of light from a distant source. As the light travels past the lensing object on its way to Earth, it follows a distorted path shaped by the surrounding mass distribution. The reflective sphere symbolizes the still-unknown nature of dark matter. The image was created using 3D computer graphics software. Credit: Amruth Alfred</figcaption></figure>
+                <figure class="feature-inline-figure"><img src="https://www.sciencedaily.com/images/1920/3d-printing-metal-parts-close.webp" alt="" onerror="this.closest('figure').style.display='none'"></figure><figure class="feature-inline-figure"><img src="/images/1920/3d-printing-metal-parts-close.webp" alt="AI searched more than 100 million possibilities to find a cheaper, lower-power way to 3D-print a NASA rocket alloy. Credit: Shutterstock" onerror="this.closest('figure').style.display='none'"><figcaption>AI searched more than 100 million possibilities to find a cheaper, lower-power way to 3D-print a NASA rocket alloy. Credit: Shutterstock</figcaption></figure>
             <p class="feature-opening">
-                Astrophysicists from The University of Hong Kong (HKU), in collaboration with a team led by Beijing Normal University (BNU), have developed a more realistic way to investigate whether dark matter behaves like waves. Their approach explores how ultralight dark matter, also known as &quot;fuzzy&quot; dark matter, might distort images of distant cosmic objects.
+                Washington State University researchers have used artificial intelligence to identify a faster and less costly way to 3D print a high-performance metal alloy, avoiding the need to manually test more than 100 million possible printing configurations.
             </p>
             
             <p class="">
-                For the first time, researchers have used direct simulations of fuzzy dark matter waves in three spatial dimensions to predict the effects of gravitational lensing. The simulations predicted the positions of multiple images of a well-studied quasar more accurately than conventional modeling methods. The findings suggest that detailed observations of gravitational lensing could offer a powerful new way to investigate the true nature of dark matter.
+                The advance could eventually make the alloy, which is widely used in aerospace applications and may have uses in other industries, printable on more common commercial equipment. The AI strategy developed by the team could also be useful for other scientific problems involving enormous numbers of possible experiments, including drug discovery.
             </p>
             
             <p class="">
-                The research was published in The Astrophysical Journal Letters .
+                Researchers from WSU&#x27;s School of Electrical Engineering and Computer Science and the School of Mechanical and Materials Engineering published the work in the Proceedings of the AAAI Conference on Artificial Intelligence . The project also received the Innovative Deployed Application Award at the organization&#x27;s annual conference.
             </p>
             
             <p class="">
-                The Mystery of Dark Matter&#x27;s Hidden Waves
+                &quot;Ninety percent of commercial printers cannot print this metal alloy, so given that we were able to find these feasible process parameters, it allows us to use those commercial printers, and we are essentially democratizing the printing of this alloy,&quot; said Jana Doppa, Huie-Rogers Endowed Chair Professor of Computer Science and Berry Distinguished Professor in Engineering who led the research.
             </p>
             
             <p class="">
-                For nearly a century, the identity of dark matter has remained one of the biggest unanswered questions in physics. Although it is estimated to account for 85% of all matter in the universe, dark matter cannot be seen directly because it neither emits nor absorbs nor reflects light. Instead, scientists infer its presence from the gravitational influence it exerts on visible matter and light.
+                A NASA Alloy Built for Extreme Heat
             </p>
             
             <p class="">
-                Dark matter also has no established place in the Standard Model of particle physics. This widely accepted framework describes fundamental particles and three of the universe&#x27;s four fundamental forces. It forms the scientific foundation for much of modern technology.
+                The material, GRCop-42, is an alloy made from copper, chromium, and niobium. NASA developed it for demanding environments where both heat resistance and efficient heat transfer are essential.
             </p>
             
             <p class="">
-                Over the past decade, mounting astronomical evidence has raised the intriguing possibility that dark matter consists of particles with extraordinarily small masses. If these ultralight particles exist, they could collectively behave like waves, generating complex interference patterns much like those created when ocean waves overlap.
+                Because GRCop-42 has high thermal conductivity while maintaining its strength at extreme temperatures, it is used in aerospace systems, including liquid rocket engine combustion chambers. Despite its desirable properties and broader potential, however, the alloy is difficult and costly to 3D print because the process typically requires substantial laser power and energy.
             </p>
             
             <p class="">
-                These patterns could leave detectable signatures in images produced by gravitational lensing. Predicted by Einstein&#x27;s theory of gravity, this phenomenon occurs when a massive object bends light traveling from a more distant source. Under the right conditions, gravity acts like a cosmic lens, producing multiple distorted images of a single distant galaxy or quasar.
+                Previous attempts to print GRCop-42 using the lower wattages available on more common commercial machines had not succeeded. Testing possible printing settings one by one is also impractical. Each attempt consumes expensive material, requires specialized equipment, and takes considerable human effort. A single print can cost hundreds of dollars, and thoroughly analyzing the finished sample can require several days.
             </p>
             
             <p class="">
-                Using Gravitational Lensing To Test Fuzzy Dark Matter
+                &quot;Sometimes they printed a certain configuration, and the product just melted,&quot; said Azza Fadhel, first author of the paper and a PhD student in computer science. &quot;It wasn&#x27;t really printable, and even with time and money, they wouldn&#x27;t be able to try all 100 million options. What we were doing in our collaboration is to apply the AI so that we efficiently choose candidates from this very large search space.&quot;
             </p>
             
             <p class="">
-                The research team, which includes Professor Jeremy Lim and Dr. Amruth Alfred from HKU&#x27;s Department of Physics and The Hong Kong Institute of Astronomy and Astrophysics (HKIAA), investigated how gravitationally lensed images would appear if galaxies contained ultralight dark matter.
+                AI Searches More Than 100 Million Possibilities
             </p>
             
             <p class="">
-                Their study marks the first time researchers have generated such predictions using direct computer simulations that realistically capture the intricate patterns of mass produced by interacting dark matter waves.
+                The researchers started with data from 37 printing configurations that had already failed in earlier experiments conducted in the School of Mechanical and Materials Engineering.
             </p>
             
             <p class="">
-                The resulting predictions more closely matched the observed positions of lensed quasar images than the alternative models examined in the study. While the results do not establish that dark matter consists of ultralight particles, they demonstrate how gravitational lensing could be used to put this theory to the test.
+                Using those results, they developed a method that could estimate how likely an untested combination of settings was to produce a successful print. The AI model then recommended small groups of new configurations to test.
             </p>
             
             <p class="">
-                The researchers are now exploring whether fuzzy dark matter could produce other observable signatures, including changes in the brightness of gravitationally lensed images.
+                Its selections balanced two priorities. Some experiments focused on configurations that appeared especially promising, while others explored less certain parts of the search space that could provide new information and improve the model.
             </p>
             
             <p class="">
-                Opening New Avenues in Dark Matter Research
+                Nathaniel Zuckschwerdt, Susmita Bose, and Amit Bandyopadhyay in the School of Mechanical and Materials Engineering worked with the team to print GRCop-42 using the configurations chosen by the AI and then evaluate the finished samples. Aryan Deshwal from the University of Minnesota also collaborated on the project.
             </p>
             
             <p class="">
-                The project originated during research visits by HKU scientists to BNU. During these visits, they worked closely with members of Professor Zong-Hong Zhu&#x27;s research group, including Dr. Zhengxiang Li and PhD student Jiajun Zhou, the study&#x27;s lead author.
+                &quot;They would give me back the results, and I liked all of them - even if they failed -- because every result improved our AI model,&quot; said Fadhel.
             </p>
             
             <p class="">
-                &quot;We were very excited to see what the simulations predicted as we did not know beforehand what observable signatures to expect. Jiajun worked very hard to rapidly get out these remarkable results, and we believe this has opened entirely new avenues for future research on the nature of Dark Matter using lensing.&quot;
+                Lower Power Could Expand Access
             </p>
             
             <p class="">
-                Multiple research grants and awards supported the visits, helping establish the collaboration. The recent inauguration of HKIAA at HKU is expected to strengthen scientific partnerships with researchers in mainland China and create further opportunities for pioneering astrophysics research.
+                Successfully printing the alloy with less laser power could bring several advantages. It could reduce energy consumption, decrease wear on printing equipment, and lower the costs associated with processing samples after printing.
             </p>
             
             <p class="">
-                Materials provided by The University of Hong Kong . Note: Content may be edited for style and length.
+                It could also make GRCop-42 available to universities, smaller laboratories, and companies that do not have access to specialized high-power printing systems.
+            </p>
+            
+            <p class="">
+                The difficulty was that researchers already knew successful settings would be extremely rare among the more than 100 million possible configurations.
+            </p>
+            
+            <p class="">
+                &quot;It&#x27;s a very challenging case for AI,&quot; said Doppa. &quot;Every time you try, you basically get a binary success or failure signal, and you are trying to minimize the number of tries that you have so that you get to those successful needles very quickly.&quot;
+            </p>
+            
+            <p class="">
+                Despite those odds, the team found six successful configurations at different laser power levels during three months of work, while limiting the project to a total of just 40 experiments. For the first time, they successfully printed GRCop-42 using 500 watts of laser power.
+            </p>
+            
+            <p class="">
+                A Broader Tool for Scientific Discovery
+            </p>
+            
+            <p class="">
+                The researchers say the same AI-guided approach could be adapted to identify workable processing conditions for other metal alloys and additive manufacturing systems.
+            </p>
+            
+            <p class="">
+                More broadly, the method could help scientists tackle problems in which successful results are uncommon, the number of possible experiments is enormous, and testing every option would be prohibitively expensive. The researchers see potential applications beyond manufacturing, including other areas of scientific discovery where each experiment carries significant material, financial, or time costs.
+            </p>
+            
+            <p class="">
+                &quot;There&#x27;s always uncertainty when you are deploying something where real people, materials, and physical costs are involved,&quot; said Doppa. &quot;We didn&#x27;t know whether we would succeed or not, and there is always that risk. There are real stakes. I was very surprised that we were able to do this so well.&quot;
+            </p>
+            
+            <p class="">
+                Materials provided by Washington State University . Original written by Tina Hilding. Note: Content may be edited for style and length.
             </p>
             
             <p class="">

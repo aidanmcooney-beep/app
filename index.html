@@ -155,54 +155,57 @@
         </div>
       </article>
 
-      <article class="card">
-        <h3>Book progress</h3>
-        <p class="secondary-text">
-          The graph compares the pages you record with the page you should reach each day.
-        </p>
+      <article class="card book-library-card">
+        <div class="section-heading">
+          <h3>Reading Library</h3>
+          <button id="add-book-button" class="add-goal-button" type="button">+ Add book</button>
+        </div>
 
-        <form id="book-form">
-          <label for="book-title">
-            Book title
-            <input id="book-title" name="bookTitle" type="text" autocomplete="off" required>
-          </label>
+        <div id="book-spotlight" class="book-spotlight" aria-live="polite"></div>
 
-          <div class="two-column">
-            <label for="book-start-page">
-              Starting page
-              <input id="book-start-page" name="bookStartPage" type="number" min="0" step="1" inputmode="numeric" value="0" required>
+        <form id="book-log-form" class="book-log-form">
+          <div class="book-log-heading">
+            <strong>Log reading session</strong>
+            <div class="book-quick-bumps">
+              <button type="button" class="rest-chip" data-book-bump="10">+10 pp</button>
+              <button type="button" class="rest-chip" data-book-bump="20">+20 pp</button>
+              <button type="button" class="rest-chip" data-book-bump="30">+30 pp</button>
+            </div>
+          </div>
+          <div class="book-log-grid">
+            <label for="book-log-date">
+              Date
+              <input id="book-log-date" type="date" required>
             </label>
-
-            <label for="current-page">
-              Current page
-              <input id="current-page" name="currentPage" type="number" min="0" step="1" inputmode="numeric" value="0" required>
+            <label for="book-log-page">
+              Page reached
+              <input id="book-log-page" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required>
             </label>
           </div>
-
-          <label for="total-pages">
-            Total pages
-            <input id="total-pages" name="totalPages" type="number" min="1" step="1" inputmode="numeric" required>
+          <label for="book-log-note">
+            Note or favorite quote (optional)
+            <input id="book-log-note" type="text" placeholder="e.g., Book I — 'Our hearts are restless...'">
           </label>
-
-          <div class="two-column">
-            <label for="book-start-date">
-              Start date
-              <input id="book-start-date" name="bookStartDate" type="date" required>
-            </label>
-
-            <label for="book-deadline">
-              Finish by
-              <input id="book-deadline" name="bookDeadline" type="date" required>
-            </label>
-          </div>
-
-          <button type="submit">Update book</button>
+          <button type="submit" class="primary-button">Log progress</button>
         </form>
-
-        <div id="book-summary" aria-live="polite"></div>
 
         <div class="chart-container" id="book-chart-container">
           <canvas id="book-chart" aria-label="Reading progress graph" role="img"></canvas>
+        </div>
+
+        <div class="book-subsection">
+          <h4>2027 Reading Plan</h4>
+          <div id="book-roadmap-list" class="book-roadmap-list"></div>
+        </div>
+
+        <div class="book-subsection">
+          <h4>Recent Sessions</h4>
+          <div id="book-history-list" class="book-history-list"></div>
+        </div>
+
+        <div class="book-subsection">
+          <h4>Completed Shelf</h4>
+          <div id="book-finished-list" class="book-finished-list"></div>
         </div>
       </article>
 
@@ -595,6 +598,74 @@
       <div class="dialog-buttons">
         <button id="cancel-goal" class="secondary-button" type="button">Cancel</button>
         <button type="submit">Add to-do</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="book-dialog">
+    <form id="book-dialog-form" method="dialog">
+      <h2 id="book-dialog-heading">Add book</h2>
+      <input id="book-edit-id" type="hidden">
+      <label for="book-edit-title">
+        Title
+        <input id="book-edit-title" type="text" required placeholder="e.g., Confessions">
+      </label>
+      <label for="book-edit-author">
+        Author
+        <input id="book-edit-author" type="text" placeholder="e.g., St. Augustine">
+      </label>
+      <div class="cardio-form-grid">
+        <label for="book-edit-start-page">
+          Start pg
+          <input id="book-edit-start-page" type="number" min="0" step="1" inputmode="numeric" value="0">
+        </label>
+        <label for="book-edit-current-page">
+          Current pg
+          <input id="book-edit-current-page" type="number" min="0" step="1" inputmode="numeric" value="0">
+        </label>
+        <label for="book-edit-total-pages">
+          Total pp
+          <input id="book-edit-total-pages" type="number" min="1" step="1" inputmode="numeric" required>
+        </label>
+      </div>
+      <div class="two-column">
+        <label for="book-edit-start-date">
+          Start date
+          <input id="book-edit-start-date" type="date" required>
+        </label>
+        <label for="book-edit-deadline">
+          Finish by
+          <input id="book-edit-deadline" type="date" required>
+        </label>
+      </div>
+      <div class="two-column">
+        <label for="book-edit-status">
+          Status
+          <select id="book-edit-status">
+            <option value="reading">Reading</option>
+            <option value="queued">Up next</option>
+            <option value="completed">Completed</option>
+          </select>
+        </label>
+        <label for="book-edit-rating">
+          Rating
+          <select id="book-edit-rating">
+            <option value="0">Not rated</option>
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+          </select>
+        </label>
+      </div>
+      <label for="book-edit-notes">
+        Notes / reflection
+        <textarea id="book-edit-notes" rows="2" placeholder="Edition, translation, or key takeaway..."></textarea>
+      </label>
+      <div class="sync-actions" style="margin-top: 10px;">
+        <button id="cancel-book-dialog" class="secondary-button" type="button">Cancel</button>
+        <button type="submit" class="primary-button">Save book</button>
       </div>
     </form>
   </dialog>

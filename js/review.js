@@ -69,6 +69,20 @@ export function renderWeeklyReview(data, helpers) {
   const bibleHistory = Array.isArray(data.bible?.history) ? data.bible.history : [];
   const bibleThisWeek = bibleHistory.filter((h) => h.date >= mondayKey && h.date <= sundayKey).length;
 
+  // Pages read this week across all books
+  let pagesThisWeek = 0;
+  (Array.isArray(data.books) ? data.books : []).forEach((book) => {
+    const asc = [...(book.history || [])].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    let prev = Number(book.startPage) || 0;
+    asc.forEach((h) => {
+      const pg = Number(h.page || 0);
+      if (h.date >= mondayKey && h.date <= sundayKey && pg > prev) {
+        pagesThisWeek += pg - prev;
+      }
+      prev = Math.max(prev, pg);
+    });
+  });
+
   container.innerHTML = `
     <h3>Weekly Review</h3>
     <p class="weekly-review-sub">${escapeHtml(fmtShort(monday))}–${escapeHtml(fmtShort(sunday))} · Live snapshot</p>
@@ -96,6 +110,10 @@ export function renderWeeklyReview(data, helpers) {
       <div class="review-stat">
         <strong>Day ${bibleDay || "—"}</strong>
         <small>Bible (${bibleThisWeek} updates · /${bibleTotal})</small>
+      </div>
+      <div class="review-stat" style="grid-column: 1 / -1;">
+        <strong>${pagesThisWeek} pages read</strong>
+        <small>Reading log this week</small>
       </div>
     </div>
   `;

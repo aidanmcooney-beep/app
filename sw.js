@@ -1,4 +1,4 @@
-const CACHE_NAME = "personal-productivity-v63";
+const CACHE_NAME = "personal-productivity-v64";
 
 const APP_FILES = [
   "./",
@@ -6,6 +6,7 @@ const APP_FILES = [
   "./styles.css",
   "./app.js",
   "./js/bible-data.js",
+  "./js/books.js",
   "./js/review.js",
   "./js/sync.js",
   "./js/training.js",

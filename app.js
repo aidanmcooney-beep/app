@@ -2,6 +2,7 @@ import { BIBLE_PERIODS, BIBLE_READINGS } from "./js/bible-data.js";
 import { initCloudSync } from "./js/sync.js";
 import { renderWeeklyReview } from "./js/review.js";
 import { initTrainingModule } from "./js/training.js";
+import { initBooksModule } from "./js/books.js";
 
 const STORAGE_KEY = "personal-productivity-v1";
 const WEIGHT_SEED_VERSION = 2;
@@ -92,6 +93,9 @@ function createDefaultData() {
     dailyLogs: {},
     workouts: [],
     cardioLogs: [],
+    books: [],
+    booksSeedVersion: 0,
+    activeBookId: null,
     updatedAt: null,
     settings: { screenTargetMinutes: 120, weeklyWorkoutGoal: 4 }
   };
@@ -142,6 +146,9 @@ function loadData() {
       dailyLogs: parsed.dailyLogs || {},
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
       cardioLogs: Array.isArray(parsed.cardioLogs) ? parsed.cardioLogs : [],
+      books: Array.isArray(parsed.books) ? parsed.books : [],
+      booksSeedVersion: Number(parsed.booksSeedVersion || 0),
+      activeBookId: parsed.activeBookId || null,
       updatedAt: parsed.updatedAt || null,
       settings: { ...defaults.settings, ...(parsed.settings || {}) }
     };
@@ -1341,164 +1348,28 @@ function renderWeightChart() {
   });
 }
 
-/* ---------------- Book ---------------- */
-
-const bookForm = document.querySelector("#book-form");
-
-bookForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const title = document.querySelector("#book-title").value.trim();
-  const startPage = Math.max(0, Number(document.querySelector("#book-start-page").value));
-  const currentPage = Number(document.querySelector("#current-page").value);
-  const totalPages = Number(document.querySelector("#total-pages").value);
-  const startDate = document.querySelector("#book-start-date").value;
-  const deadline = document.querySelector("#book-deadline").value;
-
-  if (!title || !startDate || !deadline) {
-    alert("Enter the title, start date, and finish date.");
-    return;
-  }
-
-  if (!Number.isFinite(totalPages) || totalPages <= startPage) {
-    alert("Total pages must be greater than the starting page.");
-    return;
-  }
-
-  if (!Number.isFinite(currentPage) || deadline < startDate) {
-    alert("Check the current page and finish date.");
-    return;
-  }
-
-  const changingBooks =
-    data.book.title && data.book.title.trim().toLowerCase() !== title.toLowerCase();
-
-  const history = changingBooks ? [] : (Array.isArray(data.book.history) ? data.book.history : []);
-  const safeCurrentPage = clamp(currentPage, startPage, totalPages);
-
-  data.book = {
-    title,
-    startPage,
-    currentPage: safeCurrentPage,
-    totalPages,
-    startDate,
-    deadline,
-    history
-  };
-
-  upsertHistoryEntry(data.book.history, {
-    date: todayKey(),
-    page: safeCurrentPage
-  }, "page");
-
-  saveData();
-  renderBook();
+/* ---------------- Reading Library Module ---------------- */
+const booksApi = initBooksModule({
+  getData: () => data,
+  saveData,
+  makeId,
+  todayKey,
+  parseDateKey,
+  dateKeyFromDate,
+  daysBetween,
+  formatLongDate,
+  plannedValueForDate,
+  escapeHtml,
+  clamp
 });
 
 function renderBook() {
-  const container = document.querySelector("#book-summary");
-  const book = data.book;
-
-  document.querySelector("#book-title").value = book.title || "";
-  document.querySelector("#book-start-page").value = Number(book.startPage) || 0;
-  document.querySelector("#current-page").value = Number(book.currentPage) || 0;
-  document.querySelector("#total-pages").value = Number(book.totalPages) || "";
-  document.querySelector("#book-start-date").value = book.startDate || todayKey();
-  document.querySelector("#book-deadline").value = book.deadline || endOfCurrentMonthKey();
-
-  const bookChartContainer = document.querySelector("#book-chart-container");
-  if (!book.title || !Number(book.totalPages) || !book.startDate || !book.deadline) {
-    container.innerHTML = `<p class="secondary-text">Add your book, current page, start date, and finish date.</p>`;
-    if (bookChartContainer) bookChartContainer.hidden = true;
-    clearChart("#book-chart");
-    return;
-  }
-  if (bookChartContainer) bookChartContainer.hidden = false;
-
-  const startPage = Number(book.startPage) || 0;
-  const currentPage = Number(book.currentPage) || 0;
-  const totalPages = Number(book.totalPages);
-  const percentage = clamp(((currentPage - startPage) / (totalPages - startPage)) * 100, 0, 100);
-  const plannedToday = plannedValueForDate({
-    startValue: startPage,
-    goalValue: totalPages,
-    startDate: book.startDate,
-    goalDate: book.deadline,
-    currentDate: todayKey()
-  });
-  const plannedRounded = Math.round(plannedToday);
-  const difference = currentPage - plannedRounded;
-  const status = difference > 0
-    ? `${difference} pages ahead of schedule`
-    : difference < 0
-      ? `${Math.abs(difference)} pages behind schedule`
-      : "Exactly on schedule";
-
-  container.innerHTML = `
-    <div class="status-grid">
-      <div class="status-item"><strong>${currentPage}</strong><small>Current page</small></div>
-      <div class="status-item"><strong>${plannedRounded}</strong><small>Planned today</small></div>
-      <div class="status-item"><strong>${totalPages}</strong><small>Goal page</small></div>
-    </div>
-    <div class="progress-track"><div class="progress-fill" style="width: ${percentage}%"></div></div>
-    <p class="tracking-status"><strong>${escapeHtml(status)}</strong><br>${Math.round(percentage)}% complete</p>
-  `;
-
-  renderBookChart();
+  booksApi.renderBooks();
 }
 
 function renderBookChart() {
-  if (!personalTabIsVisible()) return;
-
-  const canvas = document.querySelector("#book-chart");
-  const book = data.book;
-  if (!canvas || !book.title || !Number(book.totalPages) || !book.startDate || !book.deadline) return;
-
-  const endDate = latestDateKey(book.deadline, todayKey());
-  const dateKeys = createDateRange(book.startDate, endDate);
-  const historyByDate = new Map((book.history || []).map((entry) => [entry.date, entry.page]));
-  const startPage = Number(book.startPage) || 0;
-  const totalPages = Number(book.totalPages);
-
-  drawLineChart(canvas, {
-    labels: dateKeys,
-    datasets: [
-      {
-        label: "Actual page",
-        data: dateKeys.map((date) => historyByDate.get(date) ?? null),
-        pointRadius: 3,
-        lineWidth: 3,
-        color: "#3478f6"
-      },
-      {
-        label: "Planned page",
-        data: dateKeys.map((date) => plannedValueForDate({
-          startValue: startPage,
-          goalValue: totalPages,
-          startDate: book.startDate,
-          goalDate: book.deadline,
-          currentDate: date
-        })),
-        pointRadius: 0,
-        lineWidth: 2,
-        dash: [7, 5],
-        color: "#ff7a00"
-      },
-      {
-        label: "Goal",
-        data: dateKeys.map(() => totalPages),
-        pointRadius: 0,
-        lineWidth: 1.5,
-        dash: [2, 5],
-        color: "#34c759"
-      }
-    ],
-    title: "Reading progress",
-    yTitle: "Page",
-    valueFormatter: (value) => Math.round(value).toString()
-  });
+  booksApi.renderBookChart();
 }
-
 
 /* ---------------- Bible chart interaction ---------------- */
 

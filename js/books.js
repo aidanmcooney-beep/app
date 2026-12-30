@@ -5,7 +5,7 @@ const Q1_2027_BOOKS = [
     title: "Confessions",
     author: "St. Augustine",
     startPage: 0,
-    currentPage: 0,
+    currentPage: 60,
     totalPages: 360,
     startDate: "2027-01-01",
     deadline: "2027-01-31",
@@ -128,12 +128,27 @@ export function initBooksModule(deps) {
             ...tpl,
             finishedDate: null,
             rating: 0,
-            history: []
+            history: tpl.currentPage > tpl.startPage
+              ? [{ id: `bh-${makeId()}`, date: todayKey(), page: tpl.currentPage, note: "Starting point" }]
+              : []
           });
         }
       });
 
-      data.booksSeedVersion = 1;
+      data.booksSeedVersion = 2;
+      saveData();
+    } else if (Number(data.booksSeedVersion) < 2) {
+      const confessions = data.books.find(
+        (b) => b.title.toLowerCase() === "confessions"
+      );
+      if (confessions && Number(confessions.currentPage) === 0 && !(confessions.history || []).length) {
+        confessions.currentPage = 60;
+        confessions.status = "reading";
+        confessions.history = [
+          { id: `bh-${makeId()}`, date: todayKey(), page: 60, note: "Starting point" }
+        ];
+      }
+      data.booksSeedVersion = 2;
       saveData();
     }
 

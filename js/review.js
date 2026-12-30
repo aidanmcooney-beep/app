@@ -76,7 +76,8 @@ export function renderWeeklyReview(data, helpers) {
     let prev = Number(book.startPage) || 0;
     asc.forEach((h) => {
       const pg = Number(h.page || 0);
-      if (h.date >= mondayKey && h.date <= sundayKey && pg > prev) {
+      const isBaseline = String(h.note || "").toLowerCase() === "starting point";
+      if (!isBaseline && h.date >= mondayKey && h.date <= sundayKey && pg > prev) {
         pagesThisWeek += pg - prev;
       }
       prev = Math.max(prev, pg);

@@ -1,10 +1,14 @@
-const CACHE_NAME = "personal-productivity-v62";
+const CACHE_NAME = "personal-productivity-v63";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./js/bible-data.js",
+  "./js/review.js",
+  "./js/sync.js",
+  "./js/training.js",
   "./manifest.webmanifest",
   "./icons/favicon.svg",
   "./icons/icon-192.png",
@@ -22,6 +26,7 @@ function isNetworkFirstRequest(request) {
     path.endsWith("/index.html") ||
     path.endsWith("/styles.css") ||
     path.endsWith("/app.js") ||
+    path.includes("/js/") ||
     path.endsWith("/manifest.webmanifest") ||
     path.endsWith("/")
   );

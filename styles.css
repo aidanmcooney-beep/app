@@ -2150,3 +2150,130 @@ html.dark .sync-footer-actions {
 html.dark .progress-track {
   background: #2c2c2e;
 }
+
+/* ---------------- PR Badges, Auto Rest, Edit Workout, Weekly Review ---------------- */
+.rest-auto-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #55555a;
+  cursor: pointer;
+}
+
+.rest-auto-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+
+.pr-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a4c00;
+  background: #ffe08a;
+  border-radius: 999px;
+}
+
+.pr-set-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #b45309;
+  margin-left: 3px;
+}
+
+.workout-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.workout-edit-btn {
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3478f6;
+  background: rgba(52, 120, 246, 0.1);
+  border: 0;
+  border-radius: 8px;
+}
+
+.review-divider {
+  border: 0;
+  border-top: 1px solid #e5e5ea;
+  margin: 18px 0 14px;
+}
+
+.weekly-review-section h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.weekly-review-sub {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #6e6e73;
+}
+
+.weekly-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.review-stat {
+  padding: 10px;
+  text-align: center;
+  background: #f5f5f7;
+  border-radius: 12px;
+}
+
+.review-stat strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+
+.review-stat small {
+  font-size: 11px;
+  color: #6e6e73;
+}
+
+html.dark .rest-auto-toggle,
+html.dark .weekly-review-sub {
+  color: #98989d;
+}
+
+html.dark .pr-badge {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.25);
+}
+
+html.dark .pr-set-tag {
+  color: #fbbf24;
+}
+
+html.dark .workout-edit-btn {
+  color: #7ab3ff;
+  background: rgba(94, 160, 255, 0.18);
+}
+
+html.dark .review-divider {
+  border-top-color: #2c2c2e;
+}
+
+html.dark .review-stat {
+  color: #f2f2f7;
+  background: #2c2c2e;
+}
+
+html.dark .review-stat small {
+  color: #98989d;
+}

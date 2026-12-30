@@ -334,6 +334,10 @@
             <button type="button" class="rest-chip" data-rest-seconds="120">120s</button>
             <button type="button" id="rest-stop-button" class="rest-chip" hidden>Stop</button>
           </div>
+          <label class="rest-auto-toggle" for="rest-auto-90-input" title="Automatically start a 90s rest timer when you log a set weight">
+            <input id="rest-auto-90-input" type="checkbox">
+            <span>Auto 90s</span>
+          </label>
           <strong id="rest-timer-display" class="rest-timer-display" aria-live="polite"></strong>
         </div>
 
@@ -399,6 +403,18 @@
             <div class="chart-container" id="lift-chart-container">
               <canvas id="lift-progress-chart" aria-label="Lift weight progress chart" role="img"></canvas>
             </div>
+          </article>
+
+          <article class="card">
+            <div class="section-heading">
+              <h3>Weight vs. Strength</h3>
+              <select id="overlay-exercise-select" class="lift-exercise-select" aria-label="Select exercise for weight overlay"></select>
+            </div>
+            <p id="overlay-summary" class="secondary-text" style="margin: 0 0 8px; font-size: 13px;"></p>
+            <div class="chart-container" id="overlay-chart-container">
+              <canvas id="weight-strength-chart" aria-label="Weekly body weight versus lift estimated 1RM chart" role="img"></canvas>
+            </div>
+            <p id="overlay-legend-note" class="lift-legend-note" hidden>Blue solid: Est. 1RM (lb, right axis) · Orange dashed: Weekly avg body weight (lb, left axis)</p>
           </article>
 
           <article class="card">
@@ -588,8 +604,44 @@
       <h2>Today's productivity</h2>
       <div class="large-score" id="review-score" aria-live="polite">0</div>
       <div id="score-breakdown"></div>
+      <hr class="review-divider">
+      <div id="weekly-review-section" class="weekly-review-section"></div>
       <button id="close-review" type="button">Close</button>
     </article>
+  </dialog>
+
+  <dialog id="edit-workout-dialog">
+    <form id="edit-workout-form" method="dialog">
+      <h2>Edit Workout</h2>
+      <input id="edit-workout-id" type="hidden">
+      <label for="edit-workout-title">
+        Workout / Split
+        <input id="edit-workout-title" type="text" required>
+      </label>
+      <div class="workout-form-row">
+        <label for="edit-workout-date">
+          Date
+          <input id="edit-workout-date" type="date" required>
+        </label>
+        <label for="edit-workout-duration">
+          Duration (min)
+          <input id="edit-workout-duration" type="number" min="1" max="300">
+        </label>
+      </div>
+      <div class="live-exercises-heading" style="margin-top: 4px;">
+        <h4>Exercises &amp; Sets</h4>
+        <button id="edit-add-exercise-button" class="secondary-button" type="button">+ Add exercise</button>
+      </div>
+      <div id="edit-workout-exercises" class="live-exercise-list"></div>
+      <label for="edit-workout-notes">
+        Notes
+        <textarea id="edit-workout-notes" rows="3"></textarea>
+      </label>
+      <div class="sync-actions" style="margin-top: 10px;">
+        <button id="cancel-edit-workout" class="secondary-button" type="button">Cancel</button>
+        <button type="submit" class="primary-button">Save changes</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="sync-dialog">
@@ -633,6 +685,6 @@
       </div>
     </form>
   </dialog>
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
